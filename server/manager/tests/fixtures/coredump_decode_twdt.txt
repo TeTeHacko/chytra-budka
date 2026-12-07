@@ -1,0 +1,410 @@
+espcoredump.py v1.17.2
+===============================================================
+==================== ESP32 CORE DUMP START ====================
+The ROM ELF file won't be loaded automatically since you are running the utility out of IDF.
+
+Crashed task handle: 0x3fcb9484, name: 'main', GDB name: 'process 1070306436'
+Crashed task is not in the interrupt context
+Panic reason: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+ - main (CPU 0)
+
+================== CURRENT THREAD REGISTERS ===================
+exccause       0x5ec00001 (Invalid EXCCAUSE code)
+excvaddr       0x5ec00002
+epc1           0x5ec00003
+epc2           0x0
+epc3           0x0
+epc4           0x0
+epc5           0x0
+epc6           0x0
+eps2           0x0
+eps3           0x0
+eps4           0x0
+eps5           0x0
+eps6           0x0
+pc             0x5ec00004          0x5ec00005 <systimer_hal_get_counter_value+30>
+lbeg           0x5ec00006          12345
+lend           0x5ec00007          12345
+lcount         0x0                 0
+sar            0x4                 4
+ps             0x5ec00008             12345
+threadptr      <unavailable>
+br             <unavailable>
+scompare1      <unavailable>
+acclo          <unavailable>
+acchi          <unavailable>
+m0             <unavailable>
+m1             <unavailable>
+m2             <unavailable>
+m3             <unavailable>
+fcr            <unavailable>
+fsr            <unavailable>
+pwrctl         <unavailable>
+pwrstat        <unavailable>
+eristat        <unavailable>
+cs_itctrl      <unavailable>
+cs_claimset    <unavailable>
+cs_claimclr    <unavailable>
+cs_lockaccess  <unavailable>
+cs_lockstatus  <unavailable>
+cs_authstatus  <unavailable>
+fault_info     <unavailable>
+trax_id        <unavailable>
+trax_control   <unavailable>
+trax_status    <unavailable>
+trax_data      <unavailable>
+trax_address   <unavailable>
+trax_pctrigger <unavailable>
+trax_pcmatch   <unavailable>
+trax_delay     <unavailable>
+trax_memstart  <unavailable>
+trax_memend    <unavailable>
+pmg            <unavailable>
+pmpc           <unavailable>
+pm0            <unavailable>
+pm1            <unavailable>
+pmctrl0        <unavailable>
+pmctrl1        <unavailable>
+pmstat0        <unavailable>
+pmstat1        <unavailable>
+ocdid          <unavailable>
+ocd_dcrclr     <unavailable>
+ocd_dcrset     <unavailable>
+ocd_dsr        <unavailable>
+a0             0x5ec00009          12345
+a1             0x5ec0000a          12345
+a2             0x5ec0000b          12345
+a3             0x0                 0
+a4             0x5ec0000c          12345
+a5             0x5ec0000d          12345
+a6             0x5ec0000e             12345
+a7             0x3                 3
+a8             0x5ec0000f          12345
+a9             0x5ec00010          12345
+a10            0x5ec00011          12345
+a11            0x5ec00012          12345
+a12            0x5ec00013           12345
+a13            0x5ec00014          12345
+a14            0x5ec00015           12345
+a15            0x2                 2
+
+==================== CURRENT THREAD STACK =====================
+#0  0x4037d97e in systimer_hal_get_counter_value (hal=0x5ec00016 <systimer_hal>, counter_id=7) at /COMPONENT_ESP_HAL_SYSTIMER_DIR/systimer_hal.c:49
+#1  0x40377efd in esp_timer_impl_get_time () at /COMPONENT_ESP_TIMER_DIR/src/esp_timer_impl_systimer.c:72
+#2  0x420172a2 in app_main () at /COMPONENT_MAIN_DIR/main.cpp:1536
+#3  0x4200c566 in main_task (args=0x5ec00017) at /COMPONENT_FREERTOS_DIR/app_startup.c:206
+#4  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00018 <main_task>, pvParameters=0x5ec00019) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+======================== THREADS INFO =========================
+  Id   Target Id          Frame 
+* 1    process 1070306436 0x4037d97e in systimer_hal_get_counter_value (hal=0x5ec0001a <systimer_hal>, counter_id=7) at /COMPONENT_ESP_HAL_SYSTIMER_DIR/systimer_hal.c:49
+  2    process 1070308088 0x4037df0e in esp_cpu_wait_for_intr () at /COMPONENT_ESP_HW_SUPPORT_DIR/cpu.c:64
+  3    process 1070309740 0x4037df0e in esp_cpu_wait_for_intr () at /COMPONENT_ESP_HW_SUPPORT_DIR/cpu.c:64
+  4    process 1070494348 0x400559e0 in ?? ()
+  5    process 1070525856 vTaskDelay (xTicksToDelay=5) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:1615
+  6    process 1070479596 vTaskDelay (xTicksToDelay=2) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:1615
+  7    process 1070314936 vTaskDelay (xTicksToDelay=2) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:1615
+  8    process 1070369164 0x400559e0 in ?? ()
+  9    process 1070315576 oled_task (arg=<optimized out>) at /COMPONENT_MAIN_DIR/oled.c:1512
+  10   process 1070487924 0x400559e0 in ?? ()
+  11   process 1070314804 xEventGroupWaitBits (xEventGroup=0x3fcbb508, uxBitsToWaitFor=1, xClearOnExit=1, xWaitForAllBits=0, xTicksToWait=1000) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/event_groups.c:439
+  12   process 1070413436 0x400559e0 in ?? ()
+  13   process 1070315220 vTaskDelay (xTicksToDelay=3000) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:1615
+  14   process 1070498560 sd_maintenance_task (arg=0x0) at /COMPONENT_MAIN_DIR/main.cpp:978
+  15   process 1070414140 ota_task (arg=0x0) at /COMPONENT_MAIN_DIR/ota.c:468
+  16   process 1070311904 0x4218f4fe in prvProcessTimerOrBlockTask (xNextExpireTime=<optimized out>, xListWasEmpty=<optimized out>) at /COMPONENT_XTENSA_DIR/include/xt_utils.h:41
+  17   process 1070465840 0x400559e0 in ?? ()
+  18   process 1070315464 0x400559e0 in ?? ()
+  19   process 1070291264 0x400559e0 in ?? ()
+  20   process 1070374596 0x400559e0 in ?? ()
+  21   process 1070451444 0x400559e0 in ?? ()
+  22   process 1070293172 0x400559e0 in ?? ()
+  23   process 1070314552 0x400559e0 in ?? ()
+  24   process 1070385456 0x400559e0 in ?? ()
+  25   process 1070297776 0x400559e0 in ?? ()
+
+
+       TCB             NAME PRIO C/B  STACK USED/FREE
+---------- ---------------- -------- ----------------
+0x3fcb9484             main      1/1         992/6160
+0x3fcb9af8            IDLE0      0/0          752/780
+0x3fcba16c            IDLE1      0/0          752/776
+0x3fce728c          cam_wrk      5/5         784/5352
+0x3fceeda0       status_led      1/1         688/1348
+0x3fce38ec          bootbtn      1/1         848/2216
+0x3fcbb5b8              pir      1/1         688/1864
+0x3fcc898c            tcpip    18/18         816/2760
+0x3fcbb838             oled      2/2         752/3340
+0x3fce5974            audio    10/10         960/7216
+0x3fcbb534      photo_queue      3/3         928/5212
+0x3fcd367c        mqtt_task      5/5        1376/6800
+0x3fcbb6d4          mc_link      2/2        1040/2532
+0x3fce8300         sd_maint      1/1         640/3444
+0x3fcd393c              ota      1/1        640/11640
+0x3fcba9e0          Tmr Svc      1/1         672/1364
+0x3fce0330            httpd      5/5        1280/6896
+0x3fcbb7c8          speaker      4/4         768/1776
+0x3fcb5940             ipc0    24/24         736/1044
+0x3fcc9ec4          sys_evt    20/20         832/3760
+0x3fcdcaf4            httpd      5/5       1280/11004
+0x3fcb60b4             ipc1    24/24         736/1040
+0x3fcbb438         cam_task    23/23         800/3280
+0x3fccc930             wifi    23/23         800/5844
+0x3fcb72b0        esp_timer    22/22         736/3348
+
+==================== THREAD 1 (TCB: 0x3fcb9484, name: 'main') =====================
+#0  0x4037d97e in systimer_hal_get_counter_value (hal=0x5ec0001b <systimer_hal>, counter_id=7) at /COMPONENT_ESP_HAL_SYSTIMER_DIR/systimer_hal.c:49
+#1  0x40377efd in esp_timer_impl_get_time () at /COMPONENT_ESP_TIMER_DIR/src/esp_timer_impl_systimer.c:72
+#2  0x420172a2 in app_main () at /COMPONENT_MAIN_DIR/main.cpp:1536
+#3  0x4200c566 in main_task (args=0x5ec0001c) at /COMPONENT_FREERTOS_DIR/app_startup.c:206
+#4  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0001d <main_task>, pvParameters=0x5ec0001e) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 2 (TCB: 0x3fcb9af8, name: 'IDLE0') =====================
+#0  0x4037df0e in esp_cpu_wait_for_intr () at /COMPONENT_ESP_HW_SUPPORT_DIR/cpu.c:64
+#1  0x420cce10 in esp_pm_impl_waiti () at /COMPONENT_ESP_PM_DIR/pm_impl.c:1093
+#2  0x4218c49b in esp_vApplicationIdleHook () at /COMPONENT_ESP_SYSTEM_DIR/freertos_hooks.c:56
+#3  0x4218e0c4 in prvIdleTask (pvParameters=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:4350
+#4  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0001f <prvIdleTask>, pvParameters=0x5ec00020) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 3 (TCB: 0x3fcba16c, name: 'IDLE1') =====================
+#0  0x4037df0e in esp_cpu_wait_for_intr () at /COMPONENT_ESP_HW_SUPPORT_DIR/cpu.c:64
+Backtrace stopped: Cannot access memory at address 0x60714
+
+==================== THREAD 4 (TCB: 0x3fce728c, name: 'cam_wrk') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fce5a38) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d1b0 in xQueueReceive (xQueue=0x5ec00021, pvBuffer=0x5ec00022, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1632
+#4  0x42040afc in camera_worker_task (unused=0x5ec00023) at /COMPONENT_MAIN_DIR/camera.c:1229
+#5  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00024 <camera_worker_task>, pvParameters=0x5ec00025) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 5 (TCB: 0x3fceeda0, name: 'status_led') =====================
+#0  vTaskDelay (xTicksToDelay=5) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:1615
+#1  0x4204dfa4 in task (arg=<optimized out>) at /COMPONENT_MAIN_DIR/status_led.c:107
+#2  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00026 <task>, pvParameters=0x5ec00027) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 6 (TCB: 0x3fce38ec, name: 'bootbtn') =====================
+#0  vTaskDelay (xTicksToDelay=2) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:1615
+#1  0x42015ffa in boot_button_task (arg=<optimized out>) at /COMPONENT_MAIN_DIR/main.cpp:961
+#2  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00028 <boot_button_task(void*)>, pvParameters=0x5ec00029) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 7 (TCB: 0x3fcbb5b8, name: 'pir') =====================
+#0  vTaskDelay (xTicksToDelay=2) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:1615
+#1  0x42049cce in pir_task (arg=<optimized out>) at /COMPONENT_MAIN_DIR/pir.c:130
+#2  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0002a <pir_task>, pvParameters=0x5ec0002b) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 8 (TCB: 0x3fcc898c, name: 'tcpip') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fcc7af8) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d1b0 in xQueueReceive (xQueue=0x5ec0002c, pvBuffer=0x5ec0002d, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1632
+#4  0x420e94a6 in sys_arch_mbox_fetch (mbox=0x5ec0002e <tcpip_mbox>, msg=0x5ec0002f, timeout=<optimized out>) at /COMPONENT_LWIP_DIR/port/freertos/sys_arch.c:326
+#5  0x420da103 in tcpip_timeouts_mbox_fetch (mbox=<optimized out>, msg=<optimized out>) at /COMPONENT_LWIP_DIR/lwip/src/api/tcpip.c:104
+#6  tcpip_thread (arg=0x0) at /COMPONENT_LWIP_DIR/lwip/src/api/tcpip.c:142
+#7  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00030 <tcpip_thread>, pvParameters=0x5ec00031) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 9 (TCB: 0x3fcbb838, name: 'oled') =====================
+#0  oled_task (arg=<optimized out>) at /COMPONENT_MAIN_DIR/oled.c:1512
+#1  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00032 <oled_task>, pvParameters=0x5ec00033) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 10 (TCB: 0x3fce5974, name: 'audio') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3c2392b8) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d1b0 in xQueueReceive (xQueue=0x5ec00034, pvBuffer=0x5ec00035, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1632
+#4  0x420f942e in i2s_channel_read (handle=0x5ec00036, dest=<optimized out>, size=7, bytes_read=0x5ec00037, timeout_ms=<optimized out>) at /COMPONENT_ESP_DRIVER_I2S_DIR/i2s_common.c:1682
+#5  0x4203e50e in (anonymous namespace)::read_frame () at /COMPONENT_MAIN_DIR/audio.cpp:352
+#6  0x4203f0c0 in audio_pump_triggered () at /COMPONENT_MAIN_DIR/audio.cpp:688
+#7  0x4203f292 in audio_task () at /COMPONENT_MAIN_DIR/audio.cpp:784
+#8  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00038 <audio_task(void*)>, pvParameters=0x5ec00039) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 11 (TCB: 0x3fcbb534, name: 'photo_queue') =====================
+#0  xEventGroupWaitBits (xEventGroup=0x3fcbb508, uxBitsToWaitFor=1, xClearOnExit=1, xWaitForAllBits=0, xTicksToWait=1000) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/event_groups.c:439
+#1  0x42040e3c in drain_task (arg=<optimized out>) at /COMPONENT_MAIN_DIR/photo_queue.c:216
+#2  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0003a <drain_task>, pvParameters=0x5ec0003b) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 12 (TCB: 0x3fcd367c, name: 'mqtt_task') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fcd3840) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d2b6 in xQueueSemaphoreTake (xQueue=0x5ec0003c, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1853
+#4  0x420e939d in sys_arch_sem_wait (sem=0x5ec0003d, timeout=<optimized out>) at /COMPONENT_LWIP_DIR/port/freertos/sys_arch.c:184
+#5  0x420d9a68 in lwip_select (maxfdp1=7, readset=0x5ec0003e, writeset=0x5ec0003f, exceptset=<optimized out>, timeout=<optimized out>) at /COMPONENT_LWIP_DIR/lwip/src/api/sockets.c:2142
+#6  0x420149c2 in esp_vfs_select (nfds=7, readfds=0x5ec00040, writefds=0x5ec00041, errorfds=<optimized out>, timeout=0x5ec00042) at /COMPONENT_VFS_DIR/vfs_calls.c:704
+#7  0x420fac2d in base_poll_read (t=0x5ec00043, timeout_ms=<optimized out>) at /COMPONENT_TCP_TRANSPORT_DIR/transport_ssl.c:185
+#8  0x4217d76c in esp_transport_poll_read (t=0x5ec00044, timeout_ms=7) at /COMPONENT_TCP_TRANSPORT_DIR/transport.c:156
+#9  0x420ac703 in esp_mqtt_task (pv=0x5ec00045) at /COMPONENT_ESPRESSIF__MQTT_DIR/mqtt_client.c:2178
+#10 0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00046 <esp_mqtt_task>, pvParameters=0x5ec00047) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 13 (TCB: 0x3fcbb6d4, name: 'mc_link') =====================
+#0  vTaskDelay (xTicksToDelay=3000) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:1615
+#1  0x4204c485 in mc_link_task (arg=<optimized out>) at /COMPONENT_MAIN_DIR/mc_link.c:140
+#2  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00048 <mc_link_task>, pvParameters=0x5ec00049) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 14 (TCB: 0x3fce8300, name: 'sd_maint') =====================
+#0  sd_maintenance_task (arg=0x0) at /COMPONENT_MAIN_DIR/main.cpp:978
+#1  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0004a <sd_maintenance_task(void*)>, pvParameters=0x5ec0004b) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 15 (TCB: 0x3fcd393c, name: 'ota') =====================
+#0  ota_task (arg=0x0) at /COMPONENT_MAIN_DIR/ota.c:468
+#1  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0004c <ota_task>, pvParameters=0x5ec0004d) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 16 (TCB: 0x3fcba9e0, name: 'Tmr Svc') =====================
+#0  0x4218f4fe in prvProcessTimerOrBlockTask (xNextExpireTime=<optimized out>, xListWasEmpty=<optimized out>) at /COMPONENT_XTENSA_DIR/include/xt_utils.h:41
+#1  prvTimerTask (pvParameters=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/timers.c:685
+#2  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0004e <prvTimerTask>, pvParameters=0x5ec0004f) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 17 (TCB: 0x3fce0330, name: 'httpd') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fce23f8) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d2b6 in xQueueSemaphoreTake (xQueue=0x5ec00050, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1853
+#4  0x420e9374 in sys_arch_sem_wait (sem=0x5ec00051, timeout=7) at /COMPONENT_LWIP_DIR/port/freertos/sys_arch.c:174
+#5  0x420d9a13 in lwip_select (maxfdp1=7, readset=0x5ec00052, writeset=0x5ec00053, exceptset=0x5ec00054, timeout=<optimized out>) at /COMPONENT_LWIP_DIR/lwip/src/api/sockets.c:2142
+#6  0x420149c2 in esp_vfs_select (nfds=7, readfds=0x5ec00055, writefds=0x5ec00056, errorfds=<optimized out>, timeout=0x5ec00057) at /COMPONENT_VFS_DIR/vfs_calls.c:704
+#7  0x420ff548 in httpd_server (hd=0x5ec00058) at /COMPONENT_ESP_HTTP_SERVER_DIR/src/httpd_main.c:297
+#8  httpd_thread (arg=0x3fcdfbc8) at /COMPONENT_ESP_HTTP_SERVER_DIR/src/httpd_main.c:342
+#9  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00059 <httpd_thread>, pvParameters=0x5ec0005a) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 18 (TCB: 0x3fcbb7c8, name: 'speaker') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fcbb798) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d1b0 in xQueueReceive (xQueue=0x5ec0005b, pvBuffer=0x5ec0005c, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1632
+#4  0x4204c6fb in speaker_task (arg=<optimized out>) at /COMPONENT_MAIN_DIR/speaker.c:83
+#5  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0005d <speaker_task>, pvParameters=0x5ec0005e) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 19 (TCB: 0x3fcb5940, name: 'ipc0') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fc9b198 <xKernelLock>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218ed65 in ulTaskGenericNotifyTake (uxIndexToWait=<optimized out>, xClearCountOnExit=7, xTicksToWait=7) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:5768
+#4  0x40375f19 in ipc_task (arg=0x5ec0005f) at /COMPONENT_ESP_SYSTEM_DIR/esp_ipc.c:62
+#5  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00060 <ipc_task>, pvParameters=0x5ec00061) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 20 (TCB: 0x3fcc9ec4, name: 'sys_evt') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fcc8a50) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d1b0 in xQueueReceive (xQueue=0x5ec00062, pvBuffer=0x5ec00063, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1632
+#4  0x42189ec4 in esp_event_loop_run (event_loop=0x5ec00064, ticks_to_run=7) at /COMPONENT_ESP_EVENT_DIR/esp_event.c:680
+#5  0x42189ef4 in esp_event_loop_run_task (args=0x5ec00065) at /COMPONENT_ESP_EVENT_DIR/esp_event.c:119
+#6  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00066 <esp_event_loop_run_task>, pvParameters=0x5ec00067) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 21 (TCB: 0x3fcdcaf4, name: 'httpd') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fcdfbbc) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d2b6 in xQueueSemaphoreTake (xQueue=0x5ec00068, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1853
+#4  0x420e9374 in sys_arch_sem_wait (sem=0x5ec00069, timeout=7) at /COMPONENT_LWIP_DIR/port/freertos/sys_arch.c:174
+#5  0x420d9a13 in lwip_select (maxfdp1=7, readset=0x5ec0006a, writeset=0x5ec0006b, exceptset=0x5ec0006c, timeout=<optimized out>) at /COMPONENT_LWIP_DIR/lwip/src/api/sockets.c:2142
+#6  0x420149c2 in esp_vfs_select (nfds=7, readfds=0x5ec0006d, writefds=0x5ec0006e, errorfds=<optimized out>, timeout=0x5ec0006f) at /COMPONENT_VFS_DIR/vfs_calls.c:704
+#7  0x420ff548 in httpd_server (hd=0x5ec00070) at /COMPONENT_ESP_HTTP_SERVER_DIR/src/httpd_main.c:297
+#8  httpd_thread (arg=0x3fcdc3dc) at /COMPONENT_ESP_HTTP_SERVER_DIR/src/httpd_main.c:342
+#9  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00071 <httpd_thread>, pvParameters=0x5ec00072) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 22 (TCB: 0x3fcb60b4, name: 'ipc1') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fc9b198 <xKernelLock>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218ed65 in ulTaskGenericNotifyTake (uxIndexToWait=<optimized out>, xClearCountOnExit=7, xTicksToWait=7) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:5768
+#4  0x40375f19 in ipc_task (arg=0x5ec00073) at /COMPONENT_ESP_SYSTEM_DIR/esp_ipc.c:62
+#5  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00074 <ipc_task>, pvParameters=0x5ec00075) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 23 (TCB: 0x3fcbb438, name: 'cam_task') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fcbb398) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d1b0 in xQueueReceive (xQueue=0x5ec00076, pvBuffer=0x5ec00077, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1632
+#4  0x420af998 in cam_task (arg=<optimized out>) at /COMPONENT_ESPRESSIF__ESP32-CAMERA_DIR/driver/cam_hal.c:276
+#5  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00078 <cam_task>, pvParameters=0x5ec00079) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 24 (TCB: 0x3fccc930, name: 'wifi') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fcca85c) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218d1b0 in xQueueReceive (xQueue=0x5ec0007a, pvBuffer=0x5ec0007b, xTicksToWait=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/queue.c:1632
+#4  0x420f14ec in queue_recv_wrapper (queue=0x5ec0007c, item=0x5ec0007d, block_time_tick=7) at /COMPONENT_ESP_WIFI_DIR/esp32s3/esp_adapter.c:317
+#5  0x421814c5 in ppTask ()
+#6  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec0007e <ppTask>, pvParameters=0x5ec0007f) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+==================== THREAD 25 (TCB: 0x3fcb72b0, name: 'esp_timer') =====================
+#0  0x400559e0 in ?? ()
+#1  0x40384f41 in vPortClearInterruptMaskFromISR (prev_level=<optimized out>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/include/freertos/portmacro.h:547
+#2  vPortExitCritical (mux=0x3fc9b198 <xKernelLock>) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:528
+#3  0x4218ed65 in ulTaskGenericNotifyTake (uxIndexToWait=<optimized out>, xClearCountOnExit=7, xTicksToWait=7) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/tasks.c:5768
+#4  0x420d41dc in timer_task (arg=<optimized out>) at /COMPONENT_ESP_TIMER_DIR/src/esp_timer.c:552
+#5  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00080 <timer_task>, pvParameters=0x5ec00081) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
+
+
+======================= ALL MEMORY REGIONS ========================
+Name   Address   Size   Attrs
+.rtc.text 0x600fe000 0x34 R XA
+.rtc.force_fast 0x600fe034 0x4 RW A
+.rtc.data 0x50000000 0x4 RW A
+.rtc.force_slow 0x50000470 0x24 RW A
+.iram0.vectors 0x40374000 0x404 R XA
+.iram0.text 0x40374404 0x16997 R XA
+.dram0.data 0x3fc9ae00 0xb76b RW A
+.flash.text 0x42000020 0x18fd38 R XA
+.flash.appdesc 0x3c190020 0x100 R  A
+.flash.rodata 0x3c190120 0x9d6c0 RW A
+.eh_frame 0x3c22d7e0 0x1d84 R  A
+.flash.tdata 0x3c22f564 0x34 RW A
+.iram0.data 0x4038ae00 0x0 RW  
+.iram0.bss 0x4038ae00 0x0 RW  
+.dram0.heap_start 0x3fcb4ad0 0x0 RW  
+.coredump.tasks.data 0x3fcb9484 0x6c RW 
+.coredump.tasks.data 0x3fcb9090 0x3e0 RW 
+.coredump.tasks.data 0x3fcb9af8 0x6c RW 
+.coredump.tasks.data 0x3fcb9800 0x2f0 RW 
+.coredump.tasks.data 0x3fcba16c 0x6c RW 
+.coredump.tasks.data 0x3fcb9e70 0x2f0 RW 
+.coredump.tasks.data 0x3fce728c 0x6c RW 
+.coredump.tasks.data 0x3fce6f70 0x310 RW 
+.coredump.tasks.data 0x3fceeda0 0x6c RW 
+.coredump.tasks.data 0x3fceeae0 0x2b0 RW 
+.coredump.tasks.data 0x3fce38ec 0x6c RW 
+.coredump.tasks.data 0x3fce3590 0x350 RW 
+.coredump.tasks.data 0x3fcbb5b8 0x6c RW 
+.coredump.tasks.data 0x3fcc2c10 0x2b0 RW 
+.coredump.tasks.data 0x3fcc898c 0x6c RW 
+.coredump.tasks.data 0x3fcc8650 0x330 RW 
+.coredump.tasks.data 0x3fcbb838 0x6c RW 
+.coredump.tasks.data 0x3fcc53e0 0x2f0 RW 
+.coredump.tasks.data 0x3fce5974 0x6c RW 
+.coredump.tasks.data 0x3fce55a0 0x3c0 RW 
+.coredump.tasks.data 0x3fcbb534 0x6c RW 
+.coredump.tasks.data 0x3fcc2120 0x3a0 RW 
+.coredump.tasks.data 0x3fcd367c 0x6c RW 
+.coredump.tasks.data 0x3fcd6410 0x560 RW 
+.coredump.tasks.data 0x3fcbb6d4 0x6c RW 
+.coredump.tasks.data 0x3fcc38b0 0x410 RW 
+.coredump.tasks.data 0x3fce8300 0x6c RW 
+.coredump.tasks.data 0x3fce8070 0x280 RW 
+.coredump.tasks.data 0x3fcd393c 0x6c RW 
+.coredump.tasks.data 0x3fcda300 0x280 RW 
+.coredump.tasks.data 0x3fcba9e0 0x6c RW 
+.coredump.tasks.data 0x3fcba730 0x2a0 RW 
+.coredump.tasks.data 0x3fce0330 0x6c RW 
+.coredump.tasks.data 0x3fce1e90 0x500 RW 
+.coredump.tasks.data 0x3fcbb7c8 0x6c RW 
+.coredump.tasks.data 0x3fcc43c0 0x300 RW 
+.coredump.tasks.data 0x3fcb5940 0x6c RW 
+.coredump.tasks.data 0x3fcb5650 0x2e0 RW 
+.coredump.tasks.data 0x3fcc9ec4 0x6c RW 
+.coredump.tasks.data 0x3fcc9b70 0x340 RW 
+.coredump.tasks.data 0x3fcdcaf4 0x6c RW 
+.coredump.tasks.data 0x3fcdf660 0x500 RW 
+.coredump.tasks.data 0x3fcb60b4 0x6c RW 
+.coredump.tasks.data 0x3fcb5dc0 0x2e0 RW 
+.coredump.tasks.data 0x3fcbb438 0x6c RW 
+.coredump.tasks.data 0x3fcc0990 0x320 RW 
+.coredump.tasks.data 0x3fccc930 0x6c RW 
+.coredump.tasks.data 0x3fccc600 0x320 RW 
+.coredump.tasks.data 0x3fcb72b0 0x6c RW 
+.coredump.tasks.data 0x3fcb6fc0 0x2e0 RW 
+
+===================== ESP32 CORE DUMP END =====================
+===============================================================
+Done!

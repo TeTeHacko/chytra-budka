@@ -1,0 +1,118 @@
+# HIL wiring manifest — cb-ex05 = rev4.3 board #1 on the desk, the rev4 HIL
+# target (#181). From rev4.3-draft.toml + hw-d8 (#181, netlist at tag hw/rev4.3
+# + #57) + the owner (2026-11-09): none of the hand-fit parts are on this board
+# (no PIR, no SD card, no IR LEDs) — only the JLC-assembled carrier + the XIAO.
+#
+# PRECONDITION (physical, the harness can't check it): J1 (5 V / solar in)
+# UNPLUGGED and NO cell on J2. U2 (TPS61023) is burnt and shorted
+# (+5V→GND 2 Ω, +5V↔SYS 0 Ω): J1 → BQ VBUS → SYS, or a cell → BATFET → SYS,
+# runs straight into the short (both earlier burns). The XIAO runs from its
+# own USB-C only; D4 (SS34) keeps that off +5V, so flashing, resets and the
+# SoftAP join never reach the short.
+#
+# Pin don'ts (hw): d1 (PIR socket, input), d4 (SW1 to GND) and d5 (shared
+# open-drain IRQ) are input-only; d5 may be driven low, never push-pull high.
+# d6/d7 are bus0. d0 (reed pad, 10k pull-up, nothing plugged) may toggle.
+
+board   = "cb-ex05"
+mac     = "aabbccddee05"
+# Debug endpoints + the RELEASE compile-default pin map (bus0 on D6/D7): the
+# bench map would drive buzzer/capture LED onto rev4's bus0 on the first boot
+# after every erase. build.sh bench-rev4 → firmware/build-rev4.
+profile = "bench-rev4"
+wired   = "2026-11-09"
+
+[cfg]
+# board first: it writes the whole rev4 preset (pins, xp1, rails, mc_pwr,
+# spkr_tone) and asks for a reboot; the pins below then echo unchanged.
+board        = "rev4"
+xp1_type     = "tca9534"
+xp1_addr     = 32         # 0x20
+xp1_irq      = false      # JP4 / JP_GPIOINT open
+sd_enabled   = false      # no card in the Sense slot (0x107, #193)
+pir_enabled  = false      # no PIR in the socket (owner)
+reed_enabled = false      # no reed connector fitted
+ota_enabled  = false      # HIL board: firmware comes from run.sh, never the fleet OTA canary
+pin_d0  = "reed.1"
+pin_d1  = "pir.1"         # rev4 preset; socket empty
+pin_d2  = "ir_led"        # rev4 preset; no IR LEDs, and +5V is dead
+pin_d3  = "buzzer"        # dead: +5V
+pin_d4  = "button"        # SW1, 10k + 100 nF
+pin_d5  = "irq"           # shared open-drain IRQ (BQ INT + SC16IS740)
+pin_d6  = "i2c0_sda"
+pin_d7  = "i2c0_scl"
+pin_x17 = "power.1"       # TCA P7 = MESH_EN; logic only, the radio 5 V is dead
+# J10 EXT strip, on a breadboard (owner): a BS-A554RD 7-segment display,
+# common anode on +3V3, one segment per GP0..GP6 (which one: [attached]
+# seg7), each through its own resistor, dp unconnected. The TCA sinks a segment, so _inv = ON (on = LOW).
+# Each segment is a power rail with mode off (blank at boot); tools/seg7.py
+# turns a digit into cmd/power. (Until 2026-11-11 this strip held 5 LEDs and
+# a GP5–GP6 loopback.)
+pin_x10 = "power.2"       # GP0 = segment b
+pin_x11 = "power.3"       # GP1 = segment a (top bar)
+pin_x12 = "power.4"       # GP2 = segment f
+pin_x13 = "power.5"       # GP3 = segment g
+pin_x14 = "power.6"       # GP4 = segment e
+pin_x15 = "power.7"       # GP5 = segment d
+pin_x16 = "power.8"       # GP6 = segment c
+pin_x10_inv = true
+pin_x11_inv = true
+pin_x12_inv = true
+pin_x13_inv = true
+pin_x14_inv = true
+pin_x15_inv = true
+pin_x16_inv = true
+pwr2_mode = "off"
+pwr3_mode = "off"
+pwr4_mode = "off"
+pwr5_mode = "off"
+pwr6_mode = "off"
+pwr7_mode = "off"
+pwr8_mode = "off"
+
+[attached]
+# #213 relay for cb-ex04's 12 V J1, on one of the x10..x16 rails. Not wired
+# yet: when it is, uncomment and set that rail to pwrN_mode = "on" and its
+# pin_xNN_inv = true above (rail on = pin LOW = target ON).
+# supply = { "cb-ex04" = 2 }
+# J10 7-segment display: the slot of each segment, as wired. Found on
+# 2026-11-11 one GP at a time (a ex02 photo per rail + an all-off baseline;
+# each GP lights exactly one segment, GP6 after a wiring fix). GP1 = the top
+# bar (owner), dp at the far end.
+seg7 = { a = "x11", b = "x10", c = "x16", d = "x15", e = "x14", f = "x12", g = "x13" }
+# "xiao-usb": +5V dead → bq25798 / buzzer / ir_led / radio count as unpowered
+# (hil_board._DEAD_ON_XIAO_USB) and their tests skip.
+power  = "xiao-usb"
+camera = "ov3660"         # XIAO Sense
+mic    = true             # XIAO Sense PDM
+sd     = false            # no card
+pir    = 0                # socket empty (owner)
+reed   = false
+button = true             # SW1 (a D4 joint was flagged intermittent; reads "released" if open)
+buzzer = true             # fitted, unpowered
+ir_led = false            # IR LEDs not fitted (driver + D11 are, on the dead +5V)
+# The BQ25798 is fitted but has NEVER ACKed on this board (#57, #193) — not
+# listed, so the charger tests skip here even beyond the xiao-usb rule.
+# 0x44 / 0x77: an SHT41 and a BMP module added on bus0 (2026-11-12), kept by the
+# owner (2026-11-13). The firmware drives the BMP3xx/280 as "bmp388".
+# 0x40: an INA226 shunt module added by the owner 2026-12-04 (#235, the
+# MeshCore A/B meter); diag/i2c ACKs it, chip "ina" ok.
+i2c0   = { 0x20 = "tca9534", 0x40 = "ina226", 0x44 = "sht41", 0x46 = "sht40", 0x48 = "sc16is740", 0x76 = "spl07", 0x77 = "bmp388" }
+
+[restore]
+# Put back after every run (session teardown, conftest.board_restored); a
+# restore that doesn't echo fails the run. cb-ex05 is also the desk board
+# that reads the UC96 power meter over BLE (owner, 2026-11-09).
+cfg           = { ble_enabled = true, ota_enabled = false }
+ble_saved     = [ { id = "aabbcc000001", name = "UC96_BLE" } ]
+glitchtip_dsn = true      # the operator copy, ~/.config/chytra-budka/glitchtip_dsn
+
+[keepalive]
+# The desk UC96 turns its BT off when no central holds it, and only a power
+# cycle (the owner) brings it back. While a run keeps this board's BLE off,
+# ex01 holds the meter; run.sh hands it back after the restore
+# (tools/uc96_keepalive.sh). Hand-tested 2026-11-10: ex01 took it ~3 s
+# after ex05 let go, held it, and ex05 streamed again after the release.
+meter  = "aabbcc000001"
+name   = "UC96_BLE"
+keeper = "cb-ex01"

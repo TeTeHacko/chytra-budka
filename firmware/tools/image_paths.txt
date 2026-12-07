@@ -1,0 +1,13 @@
+# Paths that go into a firmware build: the single list, read by
+#   .gitea/workflows/firmware-release.yml  (git archive for the CI bundle)
+#   .gitea/workflows/pr-check.yml          (git archive for the firmware job)
+#   firmware/tools/ota_upload.sh --from-ci (HEAD may differ from the tag only
+#                                           outside these paths, minus
+#                                           firmware/hw)
+# One git pathspec per line, relative to the repo root; # starts a comment.
+# A firmware dependency outside firmware/ (an embedded web file, say) goes
+# here, or CI builds without it (v0.18.0, ci_firmware_embed_outside_tree).
+firmware
+server/manager/web/src/tokens.css
+server/manager/web/src/logo.svg
+server/manager/web/public/favicon.ico

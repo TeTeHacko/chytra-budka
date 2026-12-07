@@ -1,0 +1,61 @@
+# HIL wiring manifest — rev4.3 all-in-one board, DRAFT (#131 phase 3, #57).
+#
+# Written before the boards arrived (≈ 2026-11-05) from REV4_PORT.md §1–§5 and
+# hw/rev4/README.md. The harness refuses a manifest with wired = "draft".
+# When a board is on the desk: copy this to boards/cb-<id>.toml, set board +
+# mac, fix [attached] against the real board (fitted parts, jumpers), set
+# wired to the date, and add the MAC to firmware/tools/devices.txt.
+#
+# [cfg] = fw (checked against the setters, app_config.c PRESET_REV4);
+# [attached] = hw (from the board docs).
+
+board   = "rev4.3-draft"
+mac     = "000000000000"
+# The first boot runs on this profile's compile defaults before the push.
+# field = bus0 on D6/D7 like rev4. Its release default puts the buzzer on d5,
+# which on rev4 is the shared open-drain IRQ line: the first boot on an
+# auto/classic map must not drive it: the firmware holds the speaker off when
+# auto-detect is a partial match (rev4 on USB only), and no OLED in the socket
+# until board = rev4 has applied. See REV4_PORT.md §8 / #57 day-1 order.
+profile = "field"
+wired   = "draft"
+
+[cfg]
+# board first: setting it writes the whole rev4 preset (pins, xp1, rails,
+# mc_pwr, spkr_tone) and asks for a reboot; the keys below then echo unchanged.
+board      = "rev4"
+xp1_type   = "tca9534"
+xp1_addr   = 32           # 0x20
+xp1_irq    = false        # JP4 open by default
+sd_enabled = true
+pin_d0  = "reed.1"        # 10 k pull-up on board, RTC
+pin_d1  = "pir.1"         # AM312 (the socket is wired for its pin order), RTC
+pin_d2  = "ir_led"        # AO3400A, 6 IR LEDs
+pin_d3  = "buzzer"        # passive MLT-8530 via AO3400A
+pin_d4  = "button"        # 10 k + 100 nF, RTC
+pin_d5  = "irq"           # shared open-drain IRQ: BQ25798 + SC16IS740 (+ TCA if JP4)
+pin_d6  = "i2c0_sda"
+pin_d7  = "i2c0_scl"
+pin_x17 = "power.1"       # TCA P7 = MESH_EN, radio socket 5 V (released = on)
+pwr1_mode = "lowbat"
+mc_pwr    = 1
+spkr_tone = true
+
+[attached]
+# hw-3e (2026-11-04) from tag hw/rev4.3: fab/bom.csv + generate_sch.py + rev4/README.
+# Fix per board on the desk: the hand-fit parts below vary.
+power  = "j1"             # "xiao-usb" = 3V3 only: no BQ25798 / boost / IR / buzzer / radio
+camera = "ov3660"         # XIAO Sense
+mic    = true             # XIAO Sense
+sd     = true             # XIAO Sense slot; needs a card
+pir    = 1                # AM312 in the 1×3 front socket (hand-fit)
+reed   = false            # J8 plug + 10k pull-up fitted; true only with a reed on a cable
+button = true             # SW1 TS-1187A, JLC-fitted
+buzzer = true             # BZ1 MLT-8530, JLC-fitted (needs +5V)
+ir_led = true             # 6× IR204C hand-soldered; driver + D11 check LED JLC-fitted (needs +5V)
+i2c0   = { 0x20 = "tca9534", 0x46 = "sht40", 0x48 = "sc16is740", 0x6b = "bq25798", 0x76 = "spl07" }
+# 0x76 = Tokmas "BMP388" C54582187: Bosch pinout, DPS310/SPL06 registers, ID 0x0D = 0x11; behind JP6/JP7 (bridged)
+# 0x6b only ACKs with VBUS (J1) or a cell; absent with power = "xiao-usb"
+# Optional, only when plugged in: 0x3c = "ssd1306" (socket), 0x44 = "sht41" (Qwiic J5),
+# 0x77 = "bmp388"/"bme280" (Qwiic J5).
+# radio = "xiao-nrf"      # only with a radio XIAO in the back sockets (UART via SC16IS740, 5 V via TCA P7)

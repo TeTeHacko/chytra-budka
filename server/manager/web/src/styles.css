@@ -1,0 +1,329 @@
+/* The manager's own layout only. Everything both UIs share — palette, page
+ * column, header, controls, tables, banners, groups, photo frame — is in
+ * tokens.css (#90); never redefine those selectors or use a literal colour
+ * here (tools/css_audit.py). */
+
+/* the shared header, kept on screen while the page scrolls */
+.hdr-wrap { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.hdr-tools { display: flex; align-items: center; gap: .6rem; }
+/* the live connection, a badge on the logo (#146): colour AND shape */
+.logo-wrap { position: relative; display: block; flex: none; line-height: 0; }
+.ws-badge { position: absolute; right: -5px; top: -3px; width: 14px; height: 14px; overflow: visible; }
+.ws-ring { fill: var(--bg); stroke: var(--bg); stroke-width: 1; } /* a halo, so the badge reads on the mark */
+.ws-open .ws-fill { fill: var(--ok); }
+.ws-connecting .ws-hollow { fill: none; stroke: var(--warn); stroke-width: 2; }
+.ws-closed .ws-fill { fill: var(--err); }
+.ws-x { stroke: var(--bg); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+/* the account menu (#146) */
+.acct { position: relative; display: inline-block; }
+.acct-btn { width: 2.1rem; height: 2.1rem; min-height: 0; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; }
+.acct-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.acct-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 30; min-width: 12rem; max-width: calc(100vw - 2rem); display: grid; padding: .3rem; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.acct-menu > a, .acct-menu > button { display: block; width: 100%; text-align: left; padding: .5rem .7rem; border: 0; background: none; border-radius: var(--radius-sm); color: var(--text); min-height: 2.4rem; }
+.acct-menu > a:hover, .acct-menu > button:hover, .acct-menu > a:focus-visible, .acct-menu > button:focus-visible { background: var(--panel-2); text-decoration: none; }
+.acct-group { padding: .5rem .7rem .15rem; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; }
+.acct-menu > .acct-on { color: var(--accent); }
+.acct-who { padding: .4rem .7rem; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; }
+
+.center { text-align: center; margin-top: 3rem; }
+
+/* --- device grid --------------------------------------------------------- */
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.thumb { aspect-ratio: 4 / 3; border-radius: 0; }
+.thumb img { object-fit: cover; }
+.card-body { padding: .6rem .8rem; }
+.card-title { display: flex; align-items: center; gap: .4rem; }
+.statline { display: flex; flex-wrap: wrap; gap: .3rem .7rem; margin-top: .3rem; font-size: var(--fs-sm); }
+
+.dot { width: 10px; height: 10px; border-radius: var(--radius-pill); display: inline-block; background: var(--muted); }
+.dot-online { background: var(--ok); }
+.dot-offline { background: var(--err); }
+.dot-sleeping { background: var(--accent); }
+.dot-stale { background: var(--warn); }
+
+/* --- device page: head (photo | facts), tabs, two equal columns ---------- */
+.device-head { display: grid; gap: 1rem 1.5rem; grid-template-columns: 1fr; align-items: start; }
+.thumb.big { border-radius: var(--radius); }
+@media (min-width: 56rem) { .device-head { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+/* one row: on a phone the tabs scroll sideways instead of wrapping */
+/* the device page names the board in the header, in place of "manager" (#138) */
+.hdr-wrap .brand { min-width: 0; }
+.btitle.dev { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 40rem) { .btitle.dev small { font-size: var(--fs-md); font-weight: 600; } }
+/* the device tab bar stays under the header while the page scrolls (#138) */
+.tabs { position: sticky; top: var(--hdr-h, 3.5rem); z-index: 4; background: var(--bg); display: flex; gap: .2rem; overflow-x: auto; margin: 1.2rem 0 .8rem; border-bottom: 1px solid var(--border); }
+.tabs button { white-space: nowrap; flex: none; }
+.tabs button {
+  background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0;
+  color: var(--muted); padding: .5rem .9rem;
+}
+.tabs button.active { color: var(--text); border-bottom-color: var(--accent); }
+.cols { display: grid; gap: 1rem 2rem; grid-template-columns: 1fr; align-items: start; }
+.cols > * { min-width: 0; }
+.cols h2:first-child { margin-top: 0; }
+/* tab sections are h2/h3 under the device's h1 (#105) but keep the look
+ * they had as h3/h4 */
+.tabpanel h2 { font-size: var(--fs-lg); margin: 1.2em 0 .4em; padding: 0; border: none; }
+.tabpanel h3 { font-size: var(--fs-md); margin: 1.33em 0; }
+/* Overview: the state table (nested net/enroll/pins tables) gets the wider
+ * column, the facts + selftest beside it have short values (#103) */
+@media (min-width: 56rem) { .cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+table.config td { vertical-align: middle; }
+table.config .k { white-space: normal; width: 55%; }  /* long knob labels wrap */
+
+.numfield { display: inline-flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.numfield .small { white-space: nowrap; }
+.numfield input { width: 5.5rem; }
+.numfield input[type="text"] { width: 9rem; font-family: ui-monospace, monospace; }
+.numfield input:invalid { border-color: var(--err); }
+.spinner { margin-left: .4rem; }
+.locallinks { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: baseline; margin: .3rem 0; font-size: var(--fs-sm); }
+/* one link pattern (#109): navigation = <a>, an in-page action = button.link;
+ * in running text both are underlined (the <a> rule is in tokens.css), and so
+ * are the board's local links, a row of separate links */
+p button.link, li button.link, td button.link, .hint button.link { text-decoration: underline; text-underline-offset: .15em; }
+.locallinks a { text-decoration: underline; text-underline-offset: .15em; }
+/* the local links (host, IP, stream, audio) are a row of separate targets,
+ * not words in a sentence: >= 24 px (WCAG 2.5.8), 44 px on touch (#106) */
+.locallinks > * { min-height: 24px; display: inline-flex; align-items: center; }
+@media (pointer: coarse) {
+  .locallinks > * { min-height: 44px; display: inline-flex; align-items: center; }
+  .lightbox figcaption a { min-height: 44px; display: inline-flex; align-items: center; }
+}
+
+/* --- photos -------------------------------------------------------------- */
+.filters { display: flex; gap: .6rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.photogrid { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+button.gcell { padding: 0; border: none; aspect-ratio: 4 / 3; width: 100%; }
+button.gcell img { object-fit: cover; }
+/* live plays in the photo's box (#188): same frame, same size */
+.thumb.big img.live-img { object-fit: contain; background: var(--photo-bg) }
+.hero-actions { margin: .8rem 0 0; align-items: center; }
+/* "which view" picker: radios styled as one joined control */
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.seg label { padding: .4rem .8rem; cursor: pointer; background: var(--panel-2); }
+.seg label.on { background: var(--accent); color: var(--on-accent); }
+.seg label:has(input:disabled) { opacity: .5; cursor: default; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.actions .check { display: inline-flex; align-items: center; }
+
+.lightbox {
+  position: fixed; inset: 0; background: var(--scrim-strong); display: flex;
+  align-items: center; justify-content: center; z-index: 20;
+}
+.lightbox figure { margin: 0; max-width: 92vw; max-height: 92vh; }
+.lightbox img { max-width: 92vw; max-height: 84vh; display: block; }
+.lightbox figcaption {
+  background: var(--panel); padding: .5rem .8rem; font-size: var(--fs-sm);
+  display: flex; gap: .8rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+.lightbox .nav {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 21;
+  font-size: var(--fs-3xl); padding: .2rem .8rem; background: var(--scrim); border: none; color: var(--on-scrim);
+}
+.lightbox .nav.prev { left: .5rem; }
+.lightbox .nav.next { right: .5rem; }
+.lightbox .nav:disabled { opacity: .25; }
+
+/* --- login, toast -------------------------------------------------------- */
+.login {
+  max-width: 360px; margin: 12vh auto; text-align: center;
+  background: var(--panel); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border);
+}
+.login h1 { margin: 0 0 1.2rem; }
+.logo-full { width: 100%; max-width: 240px; height: auto; display: block; margin: 0 auto; }
+.login form { display: flex; flex-direction: column; gap: .8rem; }
+.toast {
+  position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%);
+  background: var(--panel-2); border: 1px solid var(--accent);
+  padding: .6rem 1.2rem; border-radius: var(--radius); z-index: 30;
+  box-shadow: 0 4px 16px var(--scrim);
+}
+
+/* --- accessibility (#105) -------------------------------------------------- */
+/* the device name is the page's h1 but keeps its old (h2-sized) look */
+.device-head h1 { font-size: var(--fs-xl); margin: 0 0 .3rem; }
+/* device card: the title link covers the card; the local links sit above it */
+.dev-card { position: relative; display: block; overflow: hidden; color: var(--text); transition: transform .1s; }
+.dev-card:hover, .dev-card:focus-within { transform: translateY(-2px); border-color: var(--accent); }
+.card-link { color: inherit; }
+.card-link:hover { text-decoration: none; }
+/* drag and drop (#199): the card follows the pointer via --dx/--dy, the card it
+   would take the place of is outlined; a touch drag starts after a long press */
+.dev-card[data-id] img, .dev-card[data-id] a { -webkit-user-drag: none; user-drag: none; }
+.dev-card[data-id] { touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
+.dev-card.dragging { position: relative; z-index: 10; opacity: .9; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1.03); transition: none; cursor: grabbing; pointer-events: none; }
+.dev-card.drop-target { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.dev-card.lifted { border-color: var(--accent); }
+.grid-hint { margin: 0 0 .6rem; }
+.card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.dev-card .locallinks { position: relative; z-index: 2; }
+.dev-card .frame .cap { z-index: 0; }
+
+/* --- owner-approved design changes (#108) -------------------------------- */
+/* P5: a question asked in place of the button that triggered it */
+.confirm {
+  display: inline-flex; flex-wrap: wrap; gap: .5em; align-items: center;
+  padding: .35em .6em; border: 1px solid var(--accent); border-radius: var(--radius);
+  background: var(--panel-2); color: var(--text); max-width: 100%;
+}
+.confirm.danger { border-color: var(--err); background: var(--err-bg); color: var(--err-fg); }
+.confirm-q { white-space: pre-line; }
+/* P1: name and status pill never break inside; the pill moves under the
+ * name when both don't fit on one line */
+.card-title { flex-wrap: wrap; }
+.card-link, .card-title .pill, .statline .pill { white-space: nowrap; }
+/* P3: the short tab label only where the long one doesn't fit */
+.tab-short { display: none; }
+/* P2: a phone gets the header on one row — logo, nav, language, live dot */
+@media (max-width: 30em) {
+  .tab-long { display: none; }
+  .tab-short { display: inline; }
+  /* the four share the row; narrow padding so they fit down to 320 px */
+  .tabs button { flex: 1 1 auto; padding-left: .4rem; padding-right: .4rem; }
+  .hdr-wrap header.hdr { flex-wrap: nowrap; gap: .5em; }
+  .hdr-wrap .btitle:not(.dev), .hdr-wrap .btitle.dev .bname {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .hdr-wrap .topnav { width: auto; margin-left: auto; flex-wrap: nowrap; }
+  .hdr-wrap .topnav a { flex: none; padding: .42em .8em; }
+}
+/* pin map editor (#125): one grid row per slot; wraps to two lines on a phone */
+.pin-head { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; margin-bottom: .6rem; }
+.pin-xp .addr { width: 5.5em; }
+.pin-grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); }
+.pin-row {
+  display: grid; gap: .3rem .6rem; align-items: center; padding: .35rem .6rem; background: var(--panel);
+  grid-template-columns: 11.5rem minmax(9rem, 12rem) 2.5rem 6.5rem minmax(0, 1fr) minmax(0, 1fr);
+}
+.pin-row.pin-th { background: var(--panel-2); color: var(--muted); font-size: var(--fs-sm); }
+.pin-row.changed { background: var(--warn-bg); }
+.pin-row.refused { background: var(--err-bg); }
+.pin-row select { max-width: 100%; }
+.pin-check, .pin-live { display: flex; flex-wrap: wrap; gap: .2rem .5rem; font-size: var(--fs-sm); min-width: 0; }
+.pin-msgs { display: flex; flex-direction: column; gap: .15rem; min-width: 0; } /* several messages stack, never overlap (#194) */
+.pin-lwarn { flex-basis: 100%; } /* a live-only warning on its own line, never glued to the pill (#194) */
+.pin-apply { margin-top: 1rem; display: grid; gap: .6rem; justify-items: start; }
+.pin-changes { margin: 0; padding-left: 1.4rem; }
+@media (max-width: 56rem) {
+  .pin-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .pin-row.pin-th { display: none; }
+  .pin-slot, .pin-check, .pin-live { grid-column: 1 / -1; }
+}
+/* phone (#146): a slot is ONE line — name, function select, inv box, rail
+   select, ✓ — as dense as the width allows; the live state and a refusal or
+   warning get a line under it only when there is something to say */
+.pin-lbl { color: var(--muted); font-size: var(--fs-sm); }
+@media (max-width: 40rem) {
+  .pin-row {
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto auto 1rem; gap: .15rem .4rem; padding: .25rem .5rem;
+    grid-template-areas: "slot fn inv rail ok" "msg msg msg msg msg" "live live live live live";
+  }
+  .pin-slot { grid-area: slot; grid-column: auto; }
+  .pin-slot .small { display: none; } /* the traits stay in the cell's tooltip */
+  .pin-fn { grid-area: fn; min-width: 0; }
+  .pin-same { display: none; } /* the live state equals the selection: nothing to add */
+  .pins select { padding: .15rem .3rem; font-size: var(--fs-sm); }
+  .pin-row select { width: auto; padding: .15rem .2rem; font-size: var(--fs-sm); }
+  .pin-fn select { width: 100%; }
+  .pin-inv { grid-area: inv; white-space: nowrap; font-size: var(--fs-sm); }
+  .pin-rail { grid-area: rail; white-space: nowrap; }
+  .pin-check { display: contents; }
+  .pin-ok { grid-area: ok; justify-self: end; }
+  .pin-msgs { grid-area: msg; font-size: var(--fs-sm); margin-block: .15rem; }
+  .pin-live { grid-area: live; grid-column: auto; }
+  .pin-live:has(> .muted:only-child) { display: none; } /* "—" / "after reboot" with nothing to say */
+  /* expanders: one line per expander instead of a five-column table */
+  .pin-xp thead { display: none; }
+  .pin-xp, .pin-xp tbody { display: block; }
+  .pin-xp tr { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .4rem 0; border-bottom: 1px solid var(--border); }
+  .pin-xp td { display: block; padding: 0; border: 0; }
+  .pin-xp td:empty { display: none; }
+  .pin-xp td.k { width: 2.6rem; }
+}
+/* locked editor: controls must not look clickable (same look as button:disabled) */
+.pins select:disabled, .pins input:disabled { opacity: .5; cursor: not-allowed; }
+/* the running build (#128) — quiet, under the page */
+.buildline { color: var(--muted); font-size: var(--fs-xs); padding-block: 1.5rem 1rem; }
+
+/* --- photo browser: filters + numbered pages (#140) ---------------------- */
+.filters { align-items: center; }
+.filters .presets { display: inline-flex; gap: .2rem .8rem; flex-wrap: wrap; align-items: center; }
+.pager { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; margin: 1rem 0; }
+.pager .pages { display: flex; gap: .3rem; align-items: center; flex: 1 1 0; min-width: 18rem; overflow: hidden; } /* 18rem = the 7 numbers pageList always shows, never clipped */
+.pager .pages > :first-child { margin-left: auto; } /* right-aligned, but an overflow runs off the right edge where the fit check sees it */
+.pager .pages button { flex: none; min-width: 2.2rem; padding-left: .4rem; padding-right: .4rem; }
+.pager .pages button.active { border-color: var(--accent); color: var(--accent); }
+
+/* our own date-time picker (#140) */
+.dtf { position: relative; display: inline-block; }
+.dtf-btn { font-size: var(--fs-sm); }
+.dtf-pop { position: absolute; z-index: 20; top: calc(100% + .3rem); left: 0; width: 19rem; max-width: calc(100vw - 2rem); background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: .6rem; }
+.dtf-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem; text-transform: capitalize; }
+.dtf-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .15rem; }
+.dtf-grid button { padding: .3rem 0; min-height: 0; text-align: center; border-radius: var(--radius-sm); }
+.dtf-grid button.active { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.dtf-wd { text-align: center; font-size: var(--fs-xs); }
+.dtf-time { display: flex; align-items: center; gap: .3rem; margin-top: .5rem; }
+.dtf-actions { margin-left: auto; display: inline-flex; gap: .8rem; }
+/* on a phone the popup hangs off the filter row, not off its own button, so it can't leave the screen */
+@media (max-width: 40rem) { .filters { position: relative; } .dtf { position: static; } .dtf-pop { left: 0; } }
+
+/* API tokens page (#141) */
+.tokform { display: grid; gap: .6rem; max-width: 36rem; margin-bottom: 1rem; }
+.tokform label { display: flex; gap: .6rem; align-items: center; justify-content: space-between; }
+.tokform fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: .5rem .8rem; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.tokform label.inline { justify-content: flex-start; }
+code.token { overflow-wrap: anywhere; user-select: all; }
+
+/* phone in landscape: the photo takes the height, the metadata and links go
+ * to a column beside it (#147) */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .lightbox figure { display: flex; max-width: 100vw; max-height: 100vh; align-items: stretch; }
+  .lightbox img { max-width: calc(100vw - 15rem); max-height: 100vh; object-fit: contain; }
+  .lightbox figcaption {
+    flex-direction: column; align-items: flex-start; justify-content: flex-start;
+    width: 11rem; flex: none; overflow-y: auto; margin-right: 2.5rem;
+  }
+}
+
+/* horizontal drags belong to the swipe handlers (#147), not to the browser's
+ * history gesture; vertical scroll and pinch-zoom stay */
+.photogrid, .lightbox { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
+
+/* board log (diag/log, diag/log_prev) */
+.logbox { max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--panel); border-radius: var(--radius-sm); padding: .5rem; font-size: var(--fs-sm);
+  font-family: ui-monospace, monospace; }
+.knob-desc { max-width: 38rem; }
+.knob-reset { margin-left: .4rem; }
+/* phone (#187): a knob is a block — label, key, a full-width description, then
+   ONE control line (value, range, ✓, ↺) — not two squeezed table columns */
+@media (max-width: 40rem) {
+  table.config, table.config tbody, table.config tr, table.config td { display: block; width: auto; }
+  table.config tr { padding: .6rem 0; border-bottom: 1px solid var(--border); }
+  table.config tr:last-child { border-bottom: 0; }
+  table.config td { padding: 0; border: 0; }
+  table.config .k { width: auto; }
+  table.config .knob-desc { max-width: none; font-size: var(--fs-sm); margin-top: .15rem; }
+  table.config td:not(.k) { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .45rem; }
+  table.config .numfield { flex-wrap: nowrap; }
+  table.config .knob-reset { margin-left: auto; } /* ↺ at the right edge, apart from the value + ✓ */
+}
+
+.rail-on { color: var(--ok); }
+.rail-off { color: var(--muted); }
+table.rails .actions { margin: .3rem 0 0; }
+table.rails td.k { white-space: nowrap; }
+
+/* melody bank under the notes field (#215) */
+.melody-bank { margin-top: .5rem; padding: .6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel-2); }
+.melody-bank .bank-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .3rem; }
+.bank-list { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .25rem; }
+.bank-list li { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+.bank-list .bank-use { flex: 1 1 12rem; text-align: left; }
+.bank-list button.icon { padding-inline: .5rem; }
+.melody-bank textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; margin: .3rem 0; }
+.melody-bank details.rtttl { margin-top: .5rem; }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Repo overrides on top of the global Renovate config. Major updates never auto-merge: mcp 2.x (#149) was auto-merged on 2026-11-05 with every check green and took cb.example.com down (502), because no check starts the manager. Updates are batched weekly (Monday early morning): every merge redeploys the manager (~1 min down), and on 2026-11-05/06 Renovate merged every ~2 h.",
+  "packageRules": [
+    {
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "The MCP SDK API moves between releases; webui ports it by hand (#141).",
+      "matchPackageNames": [
+        "mcp"
+      ],
+      "automerge": false
+    }
+  ],
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "timezone": "Europe/Prague"
+}

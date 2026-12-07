@@ -1,0 +1,58 @@
+# HIL wiring manifest — the bench board cb-ex01 (#131).
+#
+# [cfg] is pushed after the factory reset, in the #125 order (board → xpK_* →
+# sd_enabled → _inv → pin_<slot> → _pwr → rest), then one reboot if a boot-time
+# key changed, then state/pins is checked against it. Every mapped slot must be
+# listed here. Values are written the way the board echoes them on
+# state/cfg/<key>.
+#
+# [attached] is what is physically on the board; tests read it through
+# @pytest.mark.needs(...). Change it when you rewire, and bump `wired`.
+
+board   = "cb-ex01"
+mac     = "aabbccddee01"
+# build.sh profile flashed onto this board. Its compile-time defaults run for
+# one boot before the push, so they must be output-safe on this wiring (they
+# are: the bench debug defaults match the wiring below).
+profile = "bench"
+# When a human last checked [attached] against the real board.
+wired   = "2026-11-06"
+
+[cfg]
+sd_enabled = true
+pin_d0 = "mc_tx"        # MeshCore XIAO-nRF sensor (UART TX)
+pin_d1 = "ir_led"       # IR LED + AO3400, moved back from d2 (owner, 2026-11-06)
+pin_d2 = "pir.1"        # the one PIR (was pir.2 here until 2026-11-06)
+pin_d3 = "button"
+pin_d4 = "i2c0_sda"
+pin_d5 = "i2c0_scl"
+pin_d6 = "buzzer"
+pin_d7 = "capture_led"
+
+[attached]
+camera = "ov3660"
+mic    = true           # XIAO Sense on-board PDM mic
+sd     = true
+pir    = 1
+ir_led = true
+button = true
+buzzer = true
+audio  = "buzzer_d6"     # test_audio variant (audio_matrix.toml)
+capture_led = true
+mc_tx  = "xiao-nrf"     # MeshCore sensor listening on d0
+# bus0 on d4/d5. 0x29 also ACKs — not identified, not listed.
+i2c0   = { 0x3c = "ssd1306", 0x40 = "ina226", 0x44 = "sht41", 0x77 = "bmp388" }
+# Supply-rail stand-in: the capture LED's pad (an LED through a resistor) —
+# nothing real hangs on it, so HIL may drive it as power.1.
+supply1 = { slot = "d7", dry = true }
+# No pump / rail / soil stand-in since #129 — the pump tests skip. To add one:
+#   pump1   = { slot = "dN", dry = true }   # dry = nothing real on the output
+#   rail1   = { slot = "dN", dry = true }
+#   supply1 = { slot = "dN", dry = true }
+#   soil1   = { slot = "dN" }
+
+[restore]
+# Put back after every run (session teardown, conftest.board_restored). The
+# run's factory resets wipe the operator DSN (runtime config since v0.16.0),
+# which used to be re-pushed by hand after every bench run.
+glitchtip_dsn = true      # the operator copy, ~/.config/chytra-budka/glitchtip_dsn

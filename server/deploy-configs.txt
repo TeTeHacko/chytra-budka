@@ -1,0 +1,15 @@
+# Swarm configs built from files in this repo (VAR=path, repo-relative).
+# The CI deploy (portainer-deploy, config-prefix budka_) turns each into a
+# content-addressed config budka_<var>-<sha256[:12]> and sets VAR to its name;
+# docker-compose.prod.yml mounts it as {external: true, name: "${VAR}"}.
+# scripts/deploy-prod-portainer.py computes the same names for a first deploy.
+CFG_NGINX_CONF=server/nginx/templates-prod/default.conf.template
+CFG_MOSQ_ENTRYPOINT=server/mosquitto/entrypoint.sh
+CFG_MOSQUITTO_CONF=server/mosquitto/mosquitto-prod.conf
+CFG_ACL_DEVICES=server/mosquitto/acl-devices.conf
+CFG_ACL_SERVICES=server/mosquitto/acl-services.conf
+CFG_RELAY_TOML=server/relay/relay.toml
+CFG_DEVICE_ROOT_CA=firmware/main/rfa_root_ca.pem
+CFG_CBPROM_TOML=server/cbprom/config.prod.toml
+CFG_CBPROM_MQTT_USER=server/cbprom/mqtt_user
+CFG_MEDIAMTX_YML=server/mediamtx/mediamtx.yml

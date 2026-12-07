@@ -1,0 +1,218 @@
+/* Shared look — ONE stylesheet for everything the board's own web UI and the
+ * manager have in common (#72/#75/#90). The manager imports this file; the
+ * firmware embeds the same file by path and serves it as the first part of its
+ * /style.css (#76). It lives here because the manager's Docker build context is
+ * server/manager.
+ *
+ * The rule (#90): anything both UIs use is defined HERE and nowhere else; the
+ * board's STYLE_CSS (http_server.c) and the manager's styles.css hold only
+ * their own page-specific rules, never redefine a selector from this file and
+ * never use a literal colour — every colour is a token below.
+ * tools/css_audit.py checks that (CI: pr-check).
+ *
+ * Keep it plain CSS (no nesting, no @import, no url()) and dark-only (the
+ * board is). */
+:root {
+  --bg: #0f1115;
+  --panel: #161922;       /* cards, table zebra, fields */
+  --panel-2: #1f2a37;     /* buttons, raised controls */
+  --panel-3: #2a3441;     /* hover */
+  --text: #d4d4d4;
+  --muted: #9aa0a6;
+  --accent: #7fc4ff;
+  --on-accent: #0b0d12;   /* text on an accent fill */
+  --border: #262a33;
+  --field-edge: #6b7280;  /* edge of an input/select: >= 3:1 on bg/panel/panel-2 (#106) */
+  --ok: #3fb950;
+  --warn: #d29922;
+  --err: #ef4444;          /* fills, borders, icons */
+  --err-text: #f87171;     /* red TEXT: >= 4.5:1 on bg/panel/panel-2/panel-3 (#106) */
+  --ok-bg: #0f2f1a;       /* pills / banners: *-bg fill + *-fg text */
+  --ok-fg: #7ee787;
+  --warn-bg: #2d2607;
+  --warn-fg: #e3b341;
+  --err-bg: #7f1d1d;
+  --err-fg: #fee2e2;
+  --photo-bg: #000;       /* behind photos and video */
+  --scrim: rgba(0, 0, 0, .6);         /* caption over a photo */
+  --scrim-strong: rgba(0, 0, 0, .8);  /* lightbox, overlay controls */
+  --on-scrim: #fff;
+  /* radius scale (#109) */
+  --radius-sm: 3px;       /* code, progress bars */
+  --radius: 8px;          /* controls, cards, frames, banners */
+  --radius-lg: 12px;      /* a standalone dialog-like card (login) */
+  --radius-pill: 999px;
+  /* type scale (#109), rem = 16 px. Block text uses these; inline pieces
+   * that should follow the text around them (code, .pill) stay in em. */
+  --fs-xs: .8rem;         /* captions, pills' kin, tiny labels */
+  --fs-sm: .875rem;       /* hints, secondary lines */
+  --fs-md: 1rem;          /* body, controls */
+  --fs-lg: 1.125rem;      /* h3, big touch buttons */
+  --fs-xl: 1.3rem;        /* h2, the header title */
+  --fs-2xl: 1.6rem;       /* h1 */
+  --fs-3xl: 2rem;         /* icon-sized glyphs (lightbox arrows) */
+  --page-w: 64rem;        /* content column of every page, both UIs */
+  --gutter: 1rem;
+}
+
+/* --- base -------------------------------------------------------------- */
+* { box-sizing: border-box; }
+/* html paints the page (no grey band under short content) and always keeps
+ * the scrollbar's room, so the layout doesn't shift between pages. */
+html { background: var(--bg); color-scheme: dark; scrollbar-gutter: stable; font-size: 16px; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* a link inside running text is underlined, not told apart by colour alone
+ * (WCAG 1.4.1, #106); nav pills, buttons and card titles are not in text */
+p a:not(.btn), li a:not(.btn), td a:not(.btn), dd a:not(.btn) { text-decoration: underline; text-underline-offset: .15em; }
+h1 { font-size: var(--fs-2xl); margin: .6em 0 .3em; }
+h2 { font-size: var(--fs-xl); margin: 1.4em 0 .5em; padding-bottom: .2em; border-bottom: 1px solid var(--border); }
+h3 { font-size: var(--fs-lg); margin: 1.2em 0 .4em; }
+code { background: var(--panel); padding: .1em .3em; border-radius: var(--radius-sm); font-size: .9em; overflow-wrap: anywhere; }
+small, .muted { color: var(--muted); }
+.small { font-size: var(--fs-sm); }
+/* a hint: secondary text under or beside something (was "muted small") */
+.hint { color: var(--muted); font-size: var(--fs-sm); }
+.nowrap { white-space: nowrap; }
+.ok { color: var(--ok); }
+.warn { color: var(--warn-fg); }
+.err { color: var(--err-text); }
+
+/* --- page container: the same column in both UIs ----------------------- */
+.page { max-width: var(--page-w); margin: 0 auto; padding: 0 var(--gutter); }
+
+/* --- header: logo + title (+ small id) left, pill nav right ------------- */
+header.hdr {
+  display: flex; align-items: center; gap: .75em; flex-wrap: wrap;
+  padding: .5rem 0 .7rem; margin: 0 0 1rem; border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: .55em; color: var(--text); }
+.brand:hover { text-decoration: none; }
+.logo { height: 34px; width: auto; display: block; flex: none; }
+.btitle { font-size: var(--fs-xl); font-weight: 600; line-height: 1.05; }
+.btitle small { font-size: var(--fs-xs); font-weight: normal; }
+.topnav { margin-left: auto; display: flex; gap: .4em; flex-wrap: wrap; }
+.topnav a {
+  padding: .42em .9em; border: 1px solid var(--border); border-radius: var(--radius-pill);
+  background: var(--panel); color: var(--accent); font-size: var(--fs-md); font-weight: 500; white-space: nowrap;
+}
+.topnav a:hover { text-decoration: none; border-color: var(--accent); background: var(--panel-2); }
+.topnav a.cur { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+@media (max-width: 30em) {
+  .topnav { width: 100%; margin-left: 0; }
+  .topnav a { flex: 1; text-align: center; padding: .42em .5em; }
+}
+
+/* --- form controls and buttons ----------------------------------------- */
+input, select, textarea, button, .btn {
+  font: inherit; font-size: var(--fs-md); color: var(--text); background: var(--panel);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: .45em .7em;
+}
+textarea { font-family: ui-monospace, monospace; font-size: var(--fs-sm); max-width: 100%; }
+/* a field's edge must be visible against the page (WCAG 1.4.11, #106) */
+input, select, textarea { border-color: var(--field-edge); }
+input[type="checkbox"], input[type="radio"] { width: 1.2rem; height: 1.2rem; padding: 0; }
+button, .btn { background: var(--panel-2); cursor: pointer; display: inline-block; }
+button:hover, .btn:hover { background: var(--panel-3); border-color: var(--accent); text-decoration: none; }
+button:disabled { opacity: .5; cursor: default; }
+button.danger, .btn.danger { border-color: var(--err); color: var(--err-text); }
+button.link { background: none; border: none; color: var(--accent); padding: .2em; }
+button.link:hover { text-decoration: underline; }
+button.link.danger { color: var(--err-text); }
+/* a row of actions; .big = the board's large touch buttons */
+.actions { display: flex; gap: .6em; flex-wrap: wrap; align-items: center; margin: .8em 0; }
+.actions.big > a, .actions.big > button {
+  flex: 1; font-size: var(--fs-lg); padding: .7em .5em; min-height: 3em; text-align: center;
+}
+/* a small form inside a line or a table cell (rename, forget, set login …) */
+form.inline { display: inline-flex; gap: .4em; flex-wrap: wrap; align-items: center; max-width: 100%; }
+form.inline input { min-width: 0; max-width: 100%; }
+/* touch screens: 44 px tap targets (#106) — controls, the header nav, the
+ * summary of a collapsible group; a link button inside a sentence (banner)
+ * stays inline, like any text link */
+@media (pointer: coarse) {
+  input, select, button, .btn { min-height: 44px; }
+  .topnav a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  summary { min-height: 44px; padding-top: .6em; padding-bottom: .6em; }
+  .banner button.link { min-height: 0; padding: 0; }
+  /* a box, not a 44 px-tall sliver: 1.6rem square (>= 24 px, WCAG 2.5.8) */
+  input[type="checkbox"], input[type="radio"] { min-height: 0; width: 1.6rem; height: 1.6rem; }
+}
+/* no movement for people who asked for less (#106) */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* --- key/value tables (status, overview, selftest, lists) --------------- */
+table.kv { border-collapse: collapse; width: 100%; }
+.kv td, .kv th { padding: .3em .6em; vertical-align: top; text-align: left; }
+.kv td { overflow-wrap: anywhere; }  /* long values (hashes, hosts) wrap, headers don't */
+.kv th { color: var(--muted); font-weight: normal; border-bottom: 1px solid var(--border); }
+.kv td { font-variant-numeric: tabular-nums; }
+.kv tr:nth-child(even) { background: var(--panel); }
+/* the key column takes what its labels need; values get the rest */
+.kv .k { color: var(--muted); width: 1%; white-space: nowrap; overflow-wrap: normal; padding-right: 1.5em; }
+.kv .ico { width: 1.6em; text-align: center; font-weight: bold; }
+.kv .num { text-align: right; white-space: nowrap; }
+/* a value that is itself a small table (state/net, enroll …): no zebra, tight,
+ * as wide as its content. Both cells wrap when they must — keys between words
+ * first, values anywhere: an unbreakable host or IP made the outer table wider
+ * than its column and painted it over the neighbouring one (#103) */
+.kv .kv { width: auto; }
+.kv .kv tr { background: none; }
+.kv .kv td { padding: .05em .6em .05em 0; }
+.kv .kv .k { width: auto; white-space: normal; }
+/* wide tables scroll inside their own box, never the page — and their words
+ * stay whole: breaking "streaming" into "strea|min|g" to fit a phone made
+ * the board's BLE table unreadable (#107) */
+/* position: an absolutely placed child (.sr-only in a header cell) must be
+ * contained and clipped by the box, or it widens the page — 104 px on /ble */
+.scroll-x { overflow-x: auto; max-width: 100%; position: relative; }
+.scroll-x .kv td { overflow-wrap: normal; }
+@media (max-width: 40em) {
+  /* narrow: keys may wrap, but only between words */
+  .kv .k { white-space: normal; padding-right: .6em; }
+  /* nested tables stack: key above value */
+  .kv .kv tr { display: flex; flex-wrap: wrap; gap: 0 .6em; }
+}
+
+/* a heading or label for screen readers only (both UIs, #105/#107) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* --- status pill, banners ---------------------------------------------- */
+.pill { display: inline-block; padding: .15em .7em; border-radius: var(--radius-pill); font-size: .8em; vertical-align: middle; }
+.pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.pill.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.pill.err { background: var(--err-bg); color: var(--err-fg); }
+.banner {
+  background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn);
+  border-radius: var(--radius); padding: .6em .9em; margin: 0 0 .6em;
+}
+.banner.err { background: var(--err-bg); color: var(--err-fg); border-color: var(--err); }
+.banner a, .banner button.link { color: inherit; text-decoration: underline; }
+.banner button { margin: .4em .3em 0 0; }
+
+/* --- collapsible groups ------------------------------------------------- */
+details.group { border: 1px solid var(--border); border-radius: var(--radius); margin: .5em 0; padding: 0 .8em; }
+details.group > summary { cursor: pointer; padding: .55em 0; font-weight: 600; }
+details.group[open] { padding-bottom: .6em; }
+details.group.danger { border-color: var(--err); }
+details.group.danger > summary { color: var(--err-text); }
+
+/* --- cards, photo frame with caption ------------------------------------ */
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.frame { position: relative; display: block; overflow: hidden; background: var(--photo-bg); border-radius: var(--radius); }
+.frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.frame .cap {
+  position: absolute; left: 0; bottom: 0; z-index: 2; max-width: 100%; margin: 0;
+  background: var(--scrim); color: var(--on-scrim); padding: .2em .5em; font-size: var(--fs-xs);
+  line-height: 1.3; border-radius: 0 var(--radius) 0 0; font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}

@@ -1,0 +1,6 @@
+# Debug (bench) build for a rev4 carrier on the desk — the rev4 HIL target
+# (#181). Layered after sdkconfig.defaults.bench: debug endpoints on, but the
+# RELEASE compile-default pin map (bus0 on D6/D7). The bench map would drive the
+# buzzer and the capture LED onto rev4's bus0 on the first boot after every
+# erase, before the HIL has pushed board=rev4.
+CONFIG_CHYTRA_BUDKA_BENCH_PINMAP=n

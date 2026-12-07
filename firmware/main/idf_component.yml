@@ -1,0 +1,29 @@
+## ESP-IDF Component Manager manifest for the main app.
+## Pulled by `idf.py reconfigure` into managed_components/.
+
+dependencies:
+  idf:
+    # ESP-IDF v6.1 (mbedTLS 4.1.x) is the ONLY supported/tested toolchain
+    # (v5.5/mbedTLS 3.6.6 has a TLS 1.3 server OOM bug). Pin to ~6.1 so a stray
+    # `idf.py update-dependencies` can't float onto an untested minor.
+    version: "~6.1.0"
+  espressif/esp32-camera:
+    # Pinned to the tested 2.1.x (see dependencies.lock) — ^2.0.0 allowed
+    # any 2.x, looser than what's actually validated on the bench.
+    version: "~2.1.8"
+  espressif/mqtt:
+    version: "~1.1.0"
+  espressif/qrcode:
+    # QR encoder for the bench OLED (WiFi-onboarding QR). Wraps Nayuki's
+    # qrcodegen; bench-only feature, soft.
+    version: "~0.2.0"
+  esphome/micro-flac:
+    # FLAC encoder behind cb::FlacEncoder (replaced the vendored libFLAC,
+    # issue #26). Never allocates, joint-stereo + optional LPC. 0.x API, so
+    # pinned exactly (a bare version = ==); tests/native downloads this same
+    # version, and Renovate bumps it through the firmware PR check.
+    version: "0.3.0"
+  espressif/mdns:
+    # cb-<id>.local on networks without local DNS (#152). Off by default
+    # (knob mdns_enabled); its task and allocations live in PSRAM.
+    version: "~1.8.0"

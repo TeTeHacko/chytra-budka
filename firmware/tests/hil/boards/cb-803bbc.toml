@@ -1,0 +1,98 @@
+# HIL wiring manifest — cb-ex04 = rev4.3 board #2, the rev4 HIL target with a
+# live charger and +5V (#202 power modes, #181). Written by hw (2026-11-10) from
+# the netlist at tag hw/rev4.3 (firmware/hw/rev4/generate_sch.py), #57, the
+# owner's facts of 2026-11-09 (firmware/hw/BOARDS.md → Built units) and the
+# board's own retained MQTT state read 2026-11-10 (v0.19.16).
+#
+# PRECONDITIONS (physical, the harness can't check them):
+# - NO cell on J2 (owner, 2026-11-10: no cell in any rev4 board until it can be
+#   fused). rev4.3 has no cell current limit; a cell was in both of #1's burns.
+# - J1 = 9–12 V DC (today 12 V on croc clips; rev4.3 has no J1 terminal
+#   fitted). Never above 20 V. Not 5 V: with no cell a 5 V source on J1 leaves
+#   too little VINDPM headroom and the XIAO drops (README, "J1 without a cell").
+# - NO Qwiic / uSup module on J5 or anything else on bus0: on this board a uSup
+#   (SHT41 + BMP388) takes the BQ25798 off the bus, the BQ falls back to POR
+#   EN_CHG=1 with no cell, and the board power-on-reset-loops (#57, fw-91
+#   2026-11-07).
+# - XIAO USB-C to the host for flashing, in ADDITION to J1. Both at once is new
+#   for this board (until now it ran on J1 alone), so watch the first run. The
+#   paths: J1 → BQ → SYS → U2 boost → +5V → D4 (SS34) → XIAO 5V pin, and host
+#   VBUS → XIAO 5V pin. D4 is the only OR element. With host VBUS ≥ +5V − Vf(D4)
+#   (≈ 4.6–4.8 V) D4 is reverse-biased and the host feeds the XIAO; below that
+#   the boost shares the load. Whether the XIAO ESP32-S3 has a diode between
+#   its USB VBUS and its 5V pin is UNVERIFIED (Seeed schematic not checked); if
+#   it has none, a sagging host port can take a little current from the boost.
+#   Harmless at these levels, but use a decent port or a powered hub.
+#
+# BQ state across a run: fw writes watchdog off + EN_CHG=0 (no cell) at init,
+# and those registers live in the BQ, which is on J1, not on the XIAO. So
+# erase-flash, esp_restart and factory resets do NOT reset the BQ. A J1 power
+# cycle does: from POR until the firmware's bq25798_init runs, the BQ charges
+# its own BAT caps (CE tied to GND on rev4.3) → the SYS triangle (audible
+# singing, charger LED blinking). With the XIAO on USB that no longer resets
+# the XIAO, but don't power-cycle J1 mid-run.
+#
+# Pin don'ts (hw):
+# - d1: AM312 PIR fitted (socketed). It drives its output, so input-only.
+# - d4: SW1 to GND (10k + 100 nF), input-only: driving it high while someone
+#   presses SW1 shorts the GPIO to GND.
+# - d5: shared open-drain IRQ (10k pull-up; BQ INT + SC16IS740 IRQ, TCA INT
+#   only through JP_GPIOINT, open). Input, or drive low only, never push-pull
+#   high.
+# - d6/d7 = bus0. d0 (reed pad, 10k pull-up, nothing plugged) may toggle.
+# - d2 = WHITE LEDs (owner, 2026-11-09), not IR: six 3 mm white LEDs on the
+#   unchanged 75 Ω per LED. (5 V − ~3.0 V) / 75 Ω ≈ 27 mA each, ≈ 160 mA total
+#   (arithmetic with a typical white Vf, not measured; the LEDs' rating is
+#   unknown, owner to check). Keep "IR on" tests to short bursts at the
+#   firmware's default ir_level, no long 100 % holds. Visible light: anything
+#   that measures scene brightness / AGC with the fill on reads differently
+#   from an IR board.
+# - d3 buzzer: works. A cold joint on the hand-soldered XIAO D3 pin was
+#   re-soldered on 2026-11-07 (#57); all XIAO pins are hand-soldered, so an
+#   intermittent pin reads as a part fault, not firmware.
+
+board   = "cb-ex04"
+mac     = "aabbccddee04"
+profile = "bench-rev4"
+wired   = "2026-11-10"
+
+[cfg]
+board        = "rev4"
+xp1_type     = "tca9534"
+xp1_addr     = 32         # 0x20
+xp1_irq      = false      # JP_GPIOINT open
+sd_enabled   = true       # card in the Sense slot since 2026-11-10 (selftest sd true, 7.6 GB)
+pir_enabled  = true       # AM312 fitted
+reed_enabled = false      # no reed connector fitted
+ota_enabled  = false      # off during the run; [restore] puts the owner's ON back
+pin_d0  = "reed.1"        # rev4 preset; nothing plugged
+pin_d1  = "pir.1"         # AM312
+pin_d2  = "ir_led"        # WHITE LEDs on this board (see above)
+pin_d3  = "buzzer"        # works on +5V
+pin_d4  = "button"        # SW1
+pin_d5  = "irq"           # shared open-drain IRQ
+pin_d6  = "i2c0_sda"
+pin_d7  = "i2c0_scl"
+pin_x17 = "power.1"       # TCA P7 = MESH_EN, radio socket 5 V; switches, but no radio is fitted
+
+[attached]
+power  = "j1"             # J1 12 V, no cell: BQ25798 alive (no battery), boost +5V alive
+camera = "ov3660"         # XIAO Sense
+mic    = true             # XIAO Sense PDM (selftest mic true)
+sd     = true
+pir    = 1                # one AM312
+reed   = false
+button = true             # SW1
+buzzer = true             # works (cold joint fixed 2026-11-07)
+ir_led = true             # driver + D11 + six WHITE LEDs (visible fill, ≈ 27 mA each, unverified)
+# radio: none fitted (owner listed only PIR + white LEDs as hand-fit on #2;
+# not otherwise checked). OLED: none (0x3C doesn't ACK).
+i2c0   = { 0x20 = "tca9534", 0x46 = "sht40", 0x48 = "sc16is740", 0x6B = "bq25798", 0x76 = "spl07" }
+
+[restore]
+# Only what the #204 snapshot replay can't bring back: the DSN (pushed on
+# cmd/endpoint, never retained in state/cfg). Every state/cfg knob returns
+# to its pre-run value through the snapshot. The hand-kept cfg list that
+# was here (ir_led_enabled = true among them) would have turned the
+# owner's white LEDs back on after he switched them off on 2026-11-11.
+glitchtip_dsn = true      # the operator copy, ~/.config/chytra-budka/glitchtip_dsn

@@ -1,0 +1,35 @@
+# ota.<domain>: static firmware artifacts for boards that sign the request
+# with their enrollment key (CB-Sig, #31). Served directly by nginx from the
+# shared volume; only the signature check goes to the manager.
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ota.${BUDKA_DOMAIN};
+
+    ssl_certificate     /certs/le/fullchain.pem;
+    ssl_certificate_key /certs/le/privkey.pem;
+
+    root /srv/ota;
+    autoindex off;
+
+    # CB-Sig (#31), checked by the manager.
+    auth_request /_ota_auth;
+
+    location / {
+        try_files $uri =404;
+    }
+
+    resolver 127.0.0.11 valid=30s;
+    # CB-Sig check for the OTA download (#31): the manager verifies the
+    # board's signature against the sub-CAs it issues from (204 = ok).
+    location = /_ota_auth {
+        auth_request off;
+        internal;
+        set $manager_upstream http://manager:8080;
+        proxy_pass $manager_upstream/api/v1/ota/device-auth;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header X-Original-URI $request_uri;
+        proxy_set_header X-Original-Method $request_method;
+    }
+}
