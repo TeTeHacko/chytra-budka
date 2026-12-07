@@ -35,18 +35,22 @@ def upgrade() -> None:
             sa.Column("created_at", sa.DateTime(), nullable=False),
         )
     t = sa.table(
-        "melodies", sa.column("name", sa.String), sa.column("notes", sa.String),
+        "melodies",
+        sa.column("name", sa.String),
+        sa.column("notes", sa.String),
         sa.column("created_at", sa.DateTime),
     )
     have = op.get_bind().execute(sa.select(sa.func.count()).select_from(t)).scalar()
     if not have:
         op.bulk_insert(
             t,
-            [{
-                "name": "Gran Vals — Tárrega",
-                "notes": GRAN_VALS,
-                "created_at": datetime.now(UTC).replace(tzinfo=None),
-            }],
+            [
+                {
+                    "name": "Gran Vals — Tárrega",
+                    "notes": GRAN_VALS,
+                    "created_at": datetime.now(UTC).replace(tzinfo=None),
+                }
+            ],
         )
 
 

@@ -14,8 +14,23 @@ import re
 
 import pytest
 
-CLASSIC = ("battery", "sht41", "sht41_ext", "bmp388", "ina226", "sd", "camera", "pir", "reed",
-           "mic", "audio_task", "cam_worker", "wifi", "mqtt", "uart_servo")
+CLASSIC = (
+    "battery",
+    "sht41",
+    "sht41_ext",
+    "bmp388",
+    "ina226",
+    "sd",
+    "camera",
+    "pir",
+    "reed",
+    "mic",
+    "audio_task",
+    "cam_worker",
+    "wifi",
+    "mqtt",
+    "uart_servo",
+)
 ONBOARD = ("sht40_in", "spl07", "charger")
 SUMMARY = re.compile(r"^(ok|degraded) \((\d+)/(\d+)\)$")
 

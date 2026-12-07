@@ -28,10 +28,13 @@ int pm_slot_from_name(const char *n) {
 void pm_slot_name(int s, char out[PM_SLOT_NAME_MAX]) {
     if (s < 0 || s >= PM_SLOTS)
         snprintf(out, PM_SLOT_NAME_MAX, "?");
+    /* The % only bounds the digits for gcc's -Wformat-truncation (gcc 13
+     * can't see the range checks; #243): native slots < 100, xp ≤ 9, pin ≤ 7. */
     else if (s < PM_NATIVE_SLOTS)
-        snprintf(out, PM_SLOT_NAME_MAX, "d%d", s);
+        snprintf(out, PM_SLOT_NAME_MAX, "d%u", (unsigned)s % 100u);
     else
-        snprintf(out, PM_SLOT_NAME_MAX, "x%d%d", pm_slot_xp(s), pm_slot_xp_pin(s));
+        snprintf(out, PM_SLOT_NAME_MAX, "x%u%u", (unsigned)pm_slot_xp(s) % 10u,
+                 (unsigned)pm_slot_xp_pin(s) % 10u);
 }
 
 bool pm_slot_is_native(int s) { return s >= 0 && s < PM_NATIVE_SLOTS; }

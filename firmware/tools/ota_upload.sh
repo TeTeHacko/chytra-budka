@@ -52,6 +52,7 @@ OTA_PUBLIC_URL="${CB_OTA_PUBLIC_URL:-https://cb.example.com/ota/chytra-budka}"
 APP_NAME="chytra-budka"
 FORCE=false
 RUN_HIL=true
+REHIL=false # --rehil: ignore a remembered HIL pass for this bundle (#242)
 # Staged rollout: trigger cmd/ota one device at a time and verify each OTA-
 # enabled board comes back on the new version before triggering the next. A bad
 # image then strands at most one board instead of the whole fleet (the old
@@ -70,6 +71,10 @@ while [ $# -gt 0 ]; do
       ;;
     --no-hil)
       RUN_HIL=false
+      shift
+      ;;
+    --rehil)
+      REHIL=true
       shift
       ;;
     --no-canary)
@@ -121,6 +126,10 @@ while [ $# -gt 0 ]; do
       echo "            a station WiFi via tests/hil/run.sh, which sources"
       echo "            SSID+PSK from NetworkManager; CB_PROVISION_SSID/"
       echo "            CB_PROVISION_PSK override it."
+      echo "  --rehil   run the HIL gate even if this exact bench image already"
+      echo "            passed it on this board with this HIL suite in the last"
+      echo "            ${CB_HIL_PASS_MAX_DAYS:-7} days (remembered in"
+      echo "            ~/.local/share/chytra-budka/hil-pass/, #242)."
       echo "  --no-canary       fan out cmd/ota to ALL devices at once (no staged"
       echo "                    per-board health gate). Default is staged."
       echo "  --bake-secs N     canary bake time after a board reports the new"
@@ -238,12 +247,12 @@ if [ -n "$FROM_CI" ]; then
   # the ones CI archives (tools/image_paths.txt) minus firmware/hw, docs, .gitignore
   # and the host-only tests/hil_unit — see image_diff.sh. (#92)
   if [ "$FORCE" != true ] && [ "$(git -C "$FIRMWARE_DIR" rev-parse HEAD)" != "$tag_commit" ]; then
-    # shellcheck source=image_diff.sh
+    # shellcheck source=SCRIPTDIR/image_diff.sh
     . "${SCRIPT_DIR}/image_diff.sh"
     image_diff="$(image_diff "$REPO_ROOT" "${SCRIPT_DIR}/image_paths.txt" "$tag_commit" HEAD)"
     if [ -n "$image_diff" ]; then
       echo "ERROR: HEAD differs from ${FROM_CI} in the image / HIL paths:" >&2
-      sed 's/^/         /' <<<"$image_diff" >&2
+      while IFS= read -r l; do echo "         $l"; done <<<"$image_diff" >&2
       echo "       Check out the tag's commit so the HIL suite runs from the same" >&2
       echo "       tree. (--force to override.)" >&2
       exit 3
@@ -258,7 +267,9 @@ if [ -n "$FROM_CI" ]; then
   (
     # shellcheck disable=SC1090,SC1091
     set -a && . "${HOME}/.config/gitea/credentials" && set +a
+    # shellcheck disable=SC2154  # GITEA_URL / GITEA_TOKEN come from the credentials file above
     api="${GITEA_URL%/}/api/v1/repos/alice/chytra-budka"
+    # shellcheck disable=SC2154
     url="$(curl -fsS -H "Authorization: token ${GITEA_TOKEN}" "${api}/releases/tags/${FROM_CI}" \
       | python3 -c 'import json,sys
 for a in json.load(sys.stdin).get("assets") or []:
@@ -439,6 +450,7 @@ fi
 # NOTE: a bench HIL can't catch a FIELD-HARDWARE-specific fault (sensors the
 # bench lacks) — that needs the field coredump. This gate catches everything
 # reproducible on the bench, which is the large majority of regressions.
+hil_rec=""
 if [ "$RUN_HIL" = true ]; then
   echo "→ HIL gate: build + flash bench, run reset→AP→provision→STA lifecycle"
   BENCH_PORT="${CB_BENCH_PORT:-/dev/esp32-aabbccddee01}"
@@ -446,16 +458,34 @@ if [ "$RUN_HIL" = true ]; then
   # shellcheck source=SCRIPTDIR/bench_lock.sh
   . "${SCRIPT_DIR}/bench_lock.sh"
   GATE_MAC="$(basename "$BENCH_PORT")"
-  bench_lock "ota_upload HIL gate" "cb-${GATE_MAC: -6}"
+  GATE_BOARD="cb-${GATE_MAC: -6}"
   if [ -n "$FROM_CI" ]; then
     # The CI bench image of the same tag — the gate tests what CI built.
-    FLASH_BENCH=("${SCRIPT_DIR}/flash_safe.sh" -p "$BENCH_PORT" --image "${CI_DIR}/bench")
+    GATE_IMG="${CI_DIR}/bench"
+    FLASH_BENCH=("${SCRIPT_DIR}/flash_safe.sh" -p "$BENCH_PORT" --image "$GATE_IMG")
   elif ! (cd "$FIRMWARE_DIR" && "${SCRIPT_DIR}/build.sh" bench); then
     echo "ERROR: HIL gate — bench-profile build failed." >&2
     exit 7
   else
+    GATE_IMG="${FIRMWARE_DIR}/build"
     FLASH_BENCH=("${SCRIPT_DIR}/flash_safe.sh" -p "$BENCH_PORT" -B build erase-flash flash)
   fi
+  # A pass of this exact bench image on this board with this HIL suite is
+  # remembered (#242): a re-run of the same bundle (canary-abort retry, a
+  # second --sign after a PIN failure) skips the ~35 min suite. --rehil forces.
+  # shellcheck source=SCRIPTDIR/hil_pass.sh
+  . "${SCRIPT_DIR}/hil_pass.sh"
+  HIL_PASS_DIR="${CB_HIL_PASS_DIR:-${HOME}/.local/share/chytra-budka/hil-pass}"
+  hil_key="$(hil_pass_key "$(hil_pass_image_sha "$GATE_IMG" || true)" "$GATE_BOARD" \
+    "$(hil_pass_suite "$REPO_ROOT" || true)" || true)"
+  [ -n "$hil_key" ] || echo "  (HIL pass cache not used: bench image not hashable or tests/hil has uncommitted changes)"
+  hil_rec="$(hil_pass_check "$HIL_PASS_DIR" "$hil_key" "$REHIL" "${CB_HIL_PASS_MAX_DAYS:-7}" || true)"
+fi
+if [ "$RUN_HIL" = true ] && [ -n "$hil_rec" ]; then
+  echo "✓ HIL gate: already passed $(sed -n 's/^date=//p' <<<"$hil_rec") for this bundle on ${GATE_BOARD} — skipped (--rehil to force)"
+  echo "  $(sed -n 's/^version=//p' <<<"$hil_rec"): $(sed -n 's/^result=//p' <<<"$hil_rec")"
+elif [ "$RUN_HIL" = true ]; then
+  bench_lock "ota_upload HIL gate" "$GATE_BOARD"
   if ! (cd "$FIRMWARE_DIR" && "${FLASH_BENCH[@]}"); then
     echo "ERROR: HIL gate — bench flash failed (is the bench on ${BENCH_PORT}?)." >&2
     exit 7
@@ -467,8 +497,15 @@ if [ "$RUN_HIL" = true ]; then
   # different rule from the one a hand-run suite uses, so the gate and a manual
   # run could provision onto different networks. One resolver, one behaviour.
   # Explicit CB_PROVISION_SSID/CB_PROVISION_PSK still win.
-  if (cd "${FIRMWARE_DIR}/tests/hil" && ./run.sh -m "not manual"); then
+  hil_log="$(mktemp)"
+  if (cd "${FIRMWARE_DIR}/tests/hil" && ./run.sh -m "not manual") 2>&1 | tee "$hil_log"; then
     echo "✓ HIL gate green — proceeding to sign + deploy"
+    if [ -n "$hil_key" ]; then
+      hil_pass_record "$HIL_PASS_DIR" "$hil_key" "$VERSION" \
+        "$(grep -E '^=+ .*passed.* =+$' "$hil_log" | tail -1 | sed -E 's/^=+ //; s/ =+$//')"
+      echo "  (remembered as ${HIL_PASS_DIR}/${hil_key})"
+    fi
+    rm -f "$hil_log"
     echo "  NOTE: the gate flashed the BENCH profile (0x8000 partition table,"
     echo "        DEBUG_ENDPOINTS=y). The fleet runs the FIELD profile (0x10000,"
     echo "        debug off) — so a partition-layout or debug-coupled regression"
@@ -477,6 +514,7 @@ if [ "$RUN_HIL" = true ]; then
   else
     echo "ERROR: HIL gate FAILED — refusing to deploy to the field." >&2
     echo "       Fix the regression and re-run. (--no-hil overrides — emergency only.)" >&2
+    echo "       Suite output: ${hil_log}" >&2
     exit 7
   fi
 else

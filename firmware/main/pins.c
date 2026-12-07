@@ -21,6 +21,7 @@
 #include "pinio.h"
 #include "power.h"
 #include "i2c_bus.h"
+#include "text_util.h"
 
 static const char *TAG = "pins";
 
@@ -454,7 +455,7 @@ void pins_publish_inputs(void) {
         char name[PM_SLOT_NAME_MAX], fn[PM_FN_MAX];
         pm_slot_name(s, name);
         pm_format_fn(s_map.fn[s], fn);
-        n += (size_t)snprintf(buf + n, sizeof(buf) - n, "%s{\"s\":\"%s\",\"fn\":\"%s\",\"lvl\":%d",
+        n = text_appendf(buf, sizeof(buf), n, "%s{\"s\":\"%s\",\"fn\":\"%s\",\"lvl\":%d",
                               first ? "" : ",", name, fn, pin_in(s));
         /* Native pad: how the IO MUX / GPIO matrix has it configured right
          * now, so a pad that stops following its button (#170: board #2's
@@ -462,15 +463,15 @@ void pins_publish_inputs(void) {
         gpio_io_config_t io;
         if (n < sizeof(buf) && pm_slot_is_native(s) &&
             gpio_get_io_config((gpio_num_t)pm_slot_gpio(s), &io) == ESP_OK)
-            n += (size_t)snprintf(buf + n, sizeof(buf) - n,
+            n = text_appendf(buf, sizeof(buf), n,
                                   ",\"io\":{\"ie\":%u,\"oe\":%u,\"pu\":%u,\"pd\":%u,\"od\":%u,"
                                   "\"fun\":%u,\"sig\":%u,\"slp\":%u}",
                                   io.ie, io.oe, io.pu, io.pd, io.od, io.fun_sel, io.sig_out,
                                   io.slp_sel);
-        if (n < sizeof(buf)) n += (size_t)snprintf(buf + n, sizeof(buf) - n, "}");
+        if (n < sizeof(buf)) n = text_appendf(buf, sizeof(buf), n, "}");
         first = false;
     }
-    if (n < sizeof(buf)) n += (size_t)snprintf(buf + n, sizeof(buf) - n, "]}");
+    if (n < sizeof(buf)) n = text_appendf(buf, sizeof(buf), n, "]}");
     if (n >= sizeof(buf)) {
         ESP_LOGE(TAG, "diag/inputs: buffer too small");
         return;
@@ -495,18 +496,18 @@ void pins_publish_state(void) {
         char name[PM_SLOT_NAME_MAX], fn[PM_FN_MAX];
         pm_slot_name(s, name);
         pm_format_fn(s_map.fn[s], fn);
-        n += snprintf(buf + n, cap - n,
+        n = text_appendf(buf, cap, n,
                       "%s{\"s\":\"%s\",\"fn\":\"%s\",\"inv\":%d,\"pwr\":%d,\"ok\":%s,\"w\":%u}",
                       first ? "" : ",", name, fn, s_inv[s], s_map.pwr[s],
                       s_res.available[s] ? "true" : "false", s_res.warn[s]);
         first = false;
     }
-    if (n < cap) n += snprintf(buf + n, cap - n, "],\"xp\":[");
+    if (n < cap) n = text_appendf(buf, cap, n, "],\"xp\":[");
     first = true;
     for (int k = 1; k <= PM_XP_MAX && n < cap; k++) {
         if (s_xp[k].x.type == XP_NONE) continue;
         /* park: the unmapped pins held LOW (#226), 0 when not driven */
-        n += snprintf(buf + n, cap - n,
+        n = text_appendf(buf, cap, n,
                       "%s{\"k\":%d,\"type\":\"%s\",\"addr\":%u,\"st\":\"%s\",\"park\":%u}",
                       first ? "" : ",", k, XTY[s_xp[k].x.type], s_xp[k].x.addr,
                       s_xp[k].open ? XST[s_xp[k].x.st] : "unused",
@@ -514,7 +515,7 @@ void pins_publish_state(void) {
                                    : 0u);
         first = false;
     }
-    if (n < cap) n += snprintf(buf + n, cap - n, "],\"w\":%u}", s_res.map_warn);
+    if (n < cap) n = text_appendf(buf, cap, n, "],\"w\":%u}", s_res.map_warn);
     if (n < cap) {
         char topic[96];
         snprintf(topic, sizeof(topic), "%s/state/pins", mqtt_topic_base());

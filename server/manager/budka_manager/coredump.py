@@ -124,7 +124,12 @@ def build_event(
         "logger": "coredump",
         "server_name": device_id,
         "release": meta.get("release") or "",
-        "tags": {"coredump_sha": meta.get("sha", ""), "task": d.task, "source": "manager", "excvaddr": d.excvaddr},
+        "tags": {
+            "coredump_sha": meta.get("sha", ""),
+            "task": d.task,
+            "source": "manager",
+            "excvaddr": d.excvaddr,
+        },
         "fingerprint": cd.fingerprint(d),
         "exception": {
             "values": [
@@ -283,7 +288,9 @@ class CoreDumpCollector:
         """received() as a background task (the ingest answers before the decode)."""
         if device_id in self.settings.coredump_skip_set:
             return  # a bench's own test dump: its HIL test handles send/erase itself
-        task = asyncio.create_task(self.received(device_id, sha, crc, raw), name=f"coredump-recv-{device_id}")
+        task = asyncio.create_task(
+            self.received(device_id, sha, crc, raw), name=f"coredump-recv-{device_id}"
+        )
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
 

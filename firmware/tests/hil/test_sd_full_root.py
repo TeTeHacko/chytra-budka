@@ -123,8 +123,9 @@ def test_full_root_unblocks_after_migration(http, mqtt_rec, bench_id, mqtt_creds
         n_pad = _fill(http, "pad", deadline=deadline)
         n_legacy += _fill(http, "legacy", deadline=deadline)
         n_short = _fill(http, "short", deadline=deadline)
-        print(f"filled in {time.time() - t0:.0f} s: {n_legacy} legacy, "
-              f"{n_pad} pad, {n_short} short")
+        print(
+            f"filled in {time.time() - t0:.0f} s: {n_legacy} legacy, {n_pad} pad, {n_short} short"
+        )
         # 65 536 entries = 20·pad + 4·legacy + 1·short (+ the volume label).
         used = 20 * n_pad + 4 * n_legacy + n_short
         assert 65530 <= used <= 65536, f"root not full: {used} entries"

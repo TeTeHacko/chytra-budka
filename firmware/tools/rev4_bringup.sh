@@ -110,7 +110,7 @@ fi
 hdr "4. expander (state/pins xp)"
 pins="$(rd state/pins)"
 if [ -n "$pins" ]; then
-  if python3 - "$pins" <<'PY'
+  if python3 - "$pins" <<'PY'; then
 import json, sys
 d = json.loads(sys.argv[1])
 xp = d.get("xp", [])
@@ -123,7 +123,6 @@ for s in d.get("slots", []):
         print(f"        {s['s']:4} {s['fn']:12} ok={s['ok']} pwr={s['pwr']}")
 sys.exit(0 if xp and all(e["st"] == "ok" for e in xp) else 1)
 PY
-  then
     ok "expander ok"
   else
     bad "expander not ok (absent = no ACK at 0x20; type-mismatch = check xpK_type)"

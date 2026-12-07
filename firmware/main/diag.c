@@ -20,6 +20,7 @@
 #include "mbedtls/base64.h"
 #include "boot_journal.h"
 #include "mqtt.h"
+#include "text_util.h"
 
 static const char *TAG = "diag";
 
@@ -403,7 +404,7 @@ void diag_log_task_stacks(void) {
         if (!h)
             continue;
         UBaseType_t hwm = uxTaskGetStackHighWaterMark(h);
-        o += snprintf(buf + o, sizeof(buf) - o, "%s=%u%s", NAMES[i],
+        o = text_appendf(buf, sizeof(buf), o, "%s=%u%s", NAMES[i],
                       (unsigned)(hwm * sizeof(StackType_t)), NAMES[i + 1] ? " " : "");
     }
     if (o > 0)

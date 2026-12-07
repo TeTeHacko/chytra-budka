@@ -31,7 +31,12 @@ MODELS = [  # (zip, STEP inside it, output, lift above the board in mm)
         "XIAO_ESP32S3_Sense.step",
         2.5,
     ),
-    ("seeed-studio-xiao-esp32s3-3d_model.zip", "XIAO-ESP32S3 v2.step", "XIAO_ESP32S3_SMD.step", 0.1),
+    (
+        "seeed-studio-xiao-esp32s3-3d_model.zip",
+        "XIAO-ESP32S3 v2.step",
+        "XIAO_ESP32S3_SMD.step",
+        0.1,
+    ),
 ]
 
 

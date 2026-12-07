@@ -137,7 +137,9 @@ async def anon(w) -> httpx.AsyncClient:
 
 async def audit_rows(w, operation: str) -> list[AuditLog]:
     async with db.session_factory()() as s:
-        return list((await s.scalars(select(AuditLog).where(AuditLog.operation == operation))).all())
+        return list(
+            (await s.scalars(select(AuditLog).where(AuditLog.operation == operation))).all()
+        )
 
 
 async def test_revoke_all_of_a_user(world):

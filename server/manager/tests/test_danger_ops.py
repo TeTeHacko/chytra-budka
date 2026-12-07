@@ -168,12 +168,42 @@ def test_danger_keys_cover_pin_map_v1_and_v2():
     # #84 / PINMAP_V2 §8.7: a v2 board must not lose the confirm prompt
     from budka_manager.api.devices import DANGER_CFG_RE
 
-    gated = ["pin_d4_fn", "pin_d0", "pin_d10", "pin_x10", "pin_x47", "pin_d3_inv", "pin_x12_pwr",
-             "xp1_type", "xp2_addr", "xp1_irq", "xp_poll_ms", "sd_enabled", "oled_pwr",
-             "pwr1_mode", "pwr2_mode", "pwr8_mode", "mc_pwr", "uart_baud", "board"]
-    free = ["cam_quality", "sd_min_free", "sd_keep_days", "oled_enabled", "pir_enabled",
-            "pin_d4_fnx", "xp1_name", "pin_y1", "pump_dose_s", "pump_gap_min", "pump_max_on",
-            "pump_max_s", "pwr1_name"]
+    gated = [
+        "pin_d4_fn",
+        "pin_d0",
+        "pin_d10",
+        "pin_x10",
+        "pin_x47",
+        "pin_d3_inv",
+        "pin_x12_pwr",
+        "xp1_type",
+        "xp2_addr",
+        "xp1_irq",
+        "xp_poll_ms",
+        "sd_enabled",
+        "oled_pwr",
+        "pwr1_mode",
+        "pwr2_mode",
+        "pwr8_mode",
+        "mc_pwr",
+        "uart_baud",
+        "board",
+    ]
+    free = [
+        "cam_quality",
+        "sd_min_free",
+        "sd_keep_days",
+        "oled_enabled",
+        "pir_enabled",
+        "pin_d4_fnx",
+        "xp1_name",
+        "pin_y1",
+        "pump_dose_s",
+        "pump_gap_min",
+        "pump_max_on",
+        "pump_max_s",
+        "pwr1_name",
+    ]
     assert [k for k in gated if not DANGER_CFG_RE.match(k)] == []
     assert [k for k in free if DANGER_CFG_RE.match(k)] == []
 
@@ -395,7 +425,9 @@ async def test_config_batch_refused_while_the_bench_lock_is_held(client):
     body = {"items": [{"key": "pin_d4", "value": "reed.1"}], "confirm": BENCH}
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     p = client.registry.on_state(
-        BENCH, "lock", f'{{"held":true,"who":"fw HIL","since":"{now}","host":"server-host"}}'.encode()
+        BENCH,
+        "lock",
+        f'{{"held":true,"who":"fw HIL","since":"{now}","host":"server-host"}}'.encode(),
     )
     assert p == {"lock": dev.lock} and dev.lock["who"] == "fw HIL"
     r = await client.put(f"/api/devices/{BENCH}/config", json=body)
@@ -409,7 +441,9 @@ async def test_config_batch_refused_while_the_bench_lock_is_held(client):
 async def test_a_stale_bench_lock_does_not_block(client):
     _knobs(client, "pin_d4")
     old = (datetime.now(UTC) - timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    client.registry.on_state(BENCH, "lock", f'{{"held":true,"who":"dead run","since":"{old}"}}'.encode())
+    client.registry.on_state(
+        BENCH, "lock", f'{{"held":true,"who":"dead run","since":"{old}"}}'.encode()
+    )
     r = await client.put(
         f"/api/devices/{BENCH}/config",
         json={"items": [{"key": "pin_d4", "value": "reed.1"}], "confirm": BENCH},
@@ -425,12 +459,16 @@ async def test_the_lock_heartbeat_decides_staleness(client):
     beat = (datetime.now(UTC) - timedelta(minutes=2)).strftime(fmt)
     # a five-hour run that still beats: held
     client.registry.on_state(
-        BENCH, "lock", f'{{"held":true,"who":"long run","since":"{started}","heartbeat":"{beat}"}}'.encode()
+        BENCH,
+        "lock",
+        f'{{"held":true,"who":"long run","since":"{started}","heartbeat":"{beat}"}}'.encode(),
     )
     assert (await client.put(f"/api/devices/{BENCH}/config", json=body)).status_code == 409
     # the beat froze 20 minutes ago: a dead holder
     dead = (datetime.now(UTC) - timedelta(minutes=20)).strftime(fmt)
     client.registry.on_state(
-        BENCH, "lock", f'{{"held":true,"who":"killed","since":"{started}","heartbeat":"{dead}"}}'.encode()
+        BENCH,
+        "lock",
+        f'{{"held":true,"who":"killed","since":"{started}","heartbeat":"{dead}"}}'.encode(),
     )
     assert (await client.put(f"/api/devices/{BENCH}/config", json=body)).status_code == 200

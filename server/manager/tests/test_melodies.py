@@ -39,7 +39,10 @@ def test_rtttl_clamps_to_the_boards_limits():
     assert melody.rtttl_to_notes("h:d=4,o=9,b=120:b").notes.startswith("12000:")
 
 
-@pytest.mark.parametrize("bad", ["", "no colons", "a:d=4:", "a:d=3,o=5,b=100:c", "a:d=4,o=5,b=100:zz", "a:d=4,o=5,b=100:"])
+@pytest.mark.parametrize(
+    "bad",
+    ["", "no colons", "a:d=4:", "a:d=3,o=5,b=100:c", "a:d=4,o=5,b=100:zz", "a:d=4,o=5,b=100:"],
+)
 def test_rtttl_rejects_junk(bad):
     with pytest.raises(melody.RtttlError):
         melody.rtttl_to_notes(bad)
@@ -77,8 +80,12 @@ async def test_bank_crud():
         r = await c.post("/api/melodies", json={"name": "Beep", "notes": "440:200, 660:200"})
         assert r.status_code == 201 and r.json()["notes"] == "440:200,660:200"
         mid = r.json()["id"]
-        assert (await c.post("/api/melodies", json={"name": "Beep", "notes": "440:200"})).status_code == 409
-        assert (await c.post("/api/melodies", json={"name": "Bad", "notes": "440:5"})).status_code == 422
+        assert (
+            await c.post("/api/melodies", json={"name": "Beep", "notes": "440:200"})
+        ).status_code == 409
+        assert (
+            await c.post("/api/melodies", json={"name": "Bad", "notes": "440:5"})
+        ).status_code == 422
         r = await c.put(f"/api/melodies/{mid}", json={"name": "Ding"})
         assert r.json()["name"] == "Ding"
         assert [m["name"] for m in (await c.get("/api/melodies")).json()] == ["Ding"]

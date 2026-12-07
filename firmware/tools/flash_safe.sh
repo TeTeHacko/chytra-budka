@@ -72,9 +72,15 @@ done
 
 # -b cb-<id>: the allowlist line whose MAC ends in <id> names the port.
 if [ -n "$BOARD" ]; then
-  [ -z "$PORT" ] || { echo "ERROR: give -p or -b, not both." >&2; exit 1; }
+  [ -z "$PORT" ] || {
+    echo "ERROR: give -p or -b, not both." >&2
+    exit 1
+  }
   tail6=$(echo "${BOARD#cb-}" | tr '[:upper:]' '[:lower:]')
-  [[ "$tail6" =~ ^[0-9a-f]{6}$ ]] || { echo "ERROR: board id '$BOARD' is not cb-<6hex>." >&2; exit 1; }
+  [[ "$tail6" =~ ^[0-9a-f]{6}$ ]] || {
+    echo "ERROR: board id '$BOARD' is not cb-<6hex>." >&2
+    exit 1
+  }
   BMAC=$(grep -oiE "^[0-9a-f]{6}${tail6}([[:space:]]|$)" "$ALLOWLIST" 2>/dev/null | head -1 | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]' || true)
   if [ -z "$BMAC" ]; then
     echo "REFUSING: no allowlist entry for $BOARD in $ALLOWLIST." >&2

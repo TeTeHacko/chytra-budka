@@ -35,9 +35,14 @@ THEME_STYLE = """<style>
 
 def theme_svg(path):
     s = open(path).read()
-    s = s.replace("stroke: #000000", "stroke: currentColor").replace("fill: #000000", "fill: currentColor")
+    s = s.replace("stroke: #000000", "stroke: currentColor").replace(
+        "fill: #000000", "fill: currentColor"
+    )
     s = s.replace("fill: #ffffff", "fill: var(--paper)")
     s = re.sub(r"(<svg [^>]*>)", lambda m: m.group(1) + "\n" + THEME_STYLE, s, count=1)
+    # matplotlib ends path-data lines with a space; strip it so the committed SVGs pass
+    # pre-commit's trailing-whitespace / end-of-file hooks after every regeneration (#243).
+    s = "\n".join(line.rstrip() for line in s.splitlines()).rstrip("\n") + "\n"
     with open(path, "w") as f:
         f.write(s)
 
@@ -61,7 +66,12 @@ def gnd(d, at):
 def fet_driver(d, signal, ref, load):
     """Low-side AO3400A: PWM → 100R → gate, 10k gate pull-down, source to GND.
     `load(d, drain_top)` draws whatever hangs between +5V and the drain."""
-    q = elm.NFet(bulk=False).at((0, 0)).theta(0).label(f"{ref}\nAO3400A", loc="right", ofst=(0.4, 0))
+    q = (
+        elm.NFet(bulk=False)
+        .at((0, 0))
+        .theta(0)
+        .label(f"{ref}\nAO3400A", loc="right", ofst=(0.4, 0))
+    )
     d += q
     gnd(d, q.source)
     d += elm.Line().at(q.gate).left(2.0)
@@ -126,7 +136,9 @@ def charger():
     vsol = d.here
     d += elm.Dot()
     d += elm.Line().left(3.2)
-    d += elm.Dot(open=True).label("SOLAR (screw terminal J1)\nVoc(STC) ≤ 20 V — 12 V panel only", loc="left")
+    d += elm.Dot(open=True).label(
+        "SOLAR (screw terminal J1)\nVoc(STC) ≤ 20 V — 12 V panel only", loc="left"
+    )
     d += elm.Zener().at(vsol).down(1.4).reverse().label("TVS\nSMAJ24A", loc="bottom", fontsize=9)
     gnd(d, d.here)
     d += elm.Line().at(ic.VAC1VAC2).left(1.5).label("→ VBUS", loc="left", fontsize=9)
@@ -176,18 +188,31 @@ def charger():
     d += elm.Dot(open=True).label("SYS 3.5–4.2 V\n→ boost", loc="right")
     d += elm.Line().at(ic.BAT).right(3.0)
     bat = d.here
-    d += elm.Dot(open=True).label("→ BATTERY 1S + (JST-PH J2)\ncell − → AO3400A (low side, G 100k→VBAT, 1M→GND) → GND", loc="right")
+    d += elm.Dot(open=True).label(
+        "→ BATTERY 1S + (JST-PH J2)\ncell − → AO3400A (low side, G 100k→VBAT, 1M→GND) → GND",
+        loc="right",
+    )
     d += elm.Resistor().at(ic.BATP).right(1.6).label("100R", fontsize=9)
     d += elm.Line().toy(bat).label("", fontsize=9)
     d += elm.Capacitor().at(ic.SDRV).right(1.2).label("1n", fontsize=9)
     gnd(d, d.here)
     d += elm.Line().at(ic.SDA).right(1.2).label("I²C SDA", loc="right", fontsize=9)
     d += elm.Line().at(ic.SCL).right(1.2).label("I²C SCL", loc="right", fontsize=9)
-    d += elm.Line().at(ic.INT).right(1.2).label("→ IRQ → XIAO D5 (10k ↑3V3, shared)", loc="right", fontsize=9)
+    d += (
+        elm.Line()
+        .at(ic.INT)
+        .right(1.2)
+        .label("→ IRQ → XIAO D5 (10k ↑3V3, shared)", loc="right", fontsize=9)
+    )
     d += elm.LED().at(ic.STAT).right(1.4).reverse().label("CHG red", fontsize=9)
     d += elm.Resistor().right(1.4).label("1k → 3V3", fontsize=9)
-    d += elm.Label().at((ic.SYS[0] + 1.6, ic.SYS[1] - 3.6)).label(
-        "JP1 (open): VBAT→SYS bypass if rev-A charger misbehaves\n~QON (pin 12) → test pad: ship-mode exit", fontsize=9
+    d += (
+        elm.Label()
+        .at((ic.SYS[0] + 1.6, ic.SYS[1] - 3.6))
+        .label(
+            "JP1 (open): VBAT→SYS bypass if rev-A charger misbehaves\n~QON (pin 12) → test pad: ship-mode exit",
+            fontsize=9,
+        )
     )
     save(d, "1-charger")
 
@@ -226,7 +251,12 @@ def boost():
     vout = d.here
     d += elm.Line().right(1.4)
     d += elm.Dot(open=True).label("+5V → IR, buzzer,\nradio socket (switched)", loc="right")
-    d += elm.Capacitor().at((vout[0] - 1.0, vout[1])).down(1.4).label("2×22µ+100n", loc="bottom", fontsize=9)
+    d += (
+        elm.Capacitor()
+        .at((vout[0] - 1.0, vout[1]))
+        .down(1.4)
+        .label("2×22µ+100n", loc="bottom", fontsize=9)
+    )
     gnd(d, d.here)
     d += elm.Dot().at(vout)
     d += elm.Diode().at(vout).up(1.8).label("D3 SS34", loc="left", fontsize=9)
@@ -238,8 +268,10 @@ def boost():
     d += elm.Resistor().at(fb).down(1.6).label("100k", loc="bottom", fontsize=9)
     gnd(d, d.here)
     gnd(d, ic.GND)
-    d += elm.Label().at((ic.GND[0], ic.GND[1] - 2.0)).label(
-        "Vout = 0.595 V × (1 + 732k / 100k) = 4.95 V", fontsize=9
+    d += (
+        elm.Label()
+        .at((ic.GND[0], ic.GND[1] - 2.0))
+        .label("Vout = 0.595 V × (1 + 732k / 100k) = 4.95 V", fontsize=9)
     )
     save(d, "2-boost")
 
@@ -267,22 +299,40 @@ def mcu():
     ]
     pins = [pin(name=n, pin=p, side="left", slot=f"{7 - i}/7") for i, (n, p, _) in enumerate(left)]
     # both lists run top → bottom as seen on the XIAO top (USB up): D0 / 5V at the top
-    pins += [pin(name=n, pin=p, side="right", slot=f"{7 - i}/7") for i, (n, p, _) in enumerate(right)]
-    ic = elm.Ic(size=(5.5, 7.0), pins=pins, edgepadW=1.6, pinspacing=1.0, label="U3\nXIAO ESP32-S3\nSense")
+    pins += [
+        pin(name=n, pin=p, side="right", slot=f"{7 - i}/7") for i, (n, p, _) in enumerate(right)
+    ]
+    ic = elm.Ic(
+        size=(5.5, 7.0), pins=pins, edgepadW=1.6, pinspacing=1.0, label="U3\nXIAO ESP32-S3\nSense"
+    )
     d += ic
     for n, _, net in left:
-        d += elm.Line().at(getattr(ic, n.replace("/", ""))).left(0.8).label(net, loc="left", fontsize=10)
+        d += (
+            elm.Line()
+            .at(getattr(ic, n.replace("/", "")))
+            .left(0.8)
+            .label(net, loc="left", fontsize=10)
+        )
     for n, _, net in right:
-        d += elm.Line().at(getattr(ic, n.replace("/", ""))).right(0.8).label(net, loc="right", fontsize=10)
-    d += elm.Label().at((ic.D6SDA[0] - 5.5, ic.D6SDA[1] - 1.8)).label(
-        "D0/D1/D4/D5 are RTC pads (deep-sleep wake). D5 = shared open-drain IRQ: BQ25798 ~INT +\n"
-        "SC16IS740 IRQ (+ TCA9534 ~INT via JP4, open). Radio socket J7 (any XIAO) over I²C → SC16IS740 UART:\n"
-        "bridge TX → 1k → socket D7 (RX), socket D6 (TX) → 1k → bridge RX; EXT RX has its own 1k.\n"
-        "Socket 5V: +5V → AO3401A (on by default; TCA9534 P7 low = radio off) → B5819W (no USB back-feed).\n"
-        "Only D6/D7/5V/GND are wired: on the nRF + Wio-SX1262, D1-D5 and D8-D10 belong to the radio.\n"
-        "XIAO power: SYS → its BAT+ pad (underside) via a 2 mm pogo pin (or a wire through the hole beside it):\n"
-        "the XIAO's own battery input (PMOS → SGM6029 buck), no boost/diodes. JP5 (bridged) = 5 V-pin fallback.",
-        fontsize=10,
+        d += (
+            elm.Line()
+            .at(getattr(ic, n.replace("/", "")))
+            .right(0.8)
+            .label(net, loc="right", fontsize=10)
+        )
+    d += (
+        elm.Label()
+        .at((ic.D6SDA[0] - 5.5, ic.D6SDA[1] - 1.8))
+        .label(
+            "D0/D1/D4/D5 are RTC pads (deep-sleep wake). D5 = shared open-drain IRQ: BQ25798 ~INT +\n"
+            "SC16IS740 IRQ (+ TCA9534 ~INT via JP4, open). Radio socket J7 (any XIAO) over I²C → SC16IS740 UART:\n"
+            "bridge TX → 1k → socket D7 (RX), socket D6 (TX) → 1k → bridge RX; EXT RX has its own 1k.\n"
+            "Socket 5V: +5V → AO3401A (on by default; TCA9534 P7 low = radio off) → B5819W (no USB back-feed).\n"
+            "Only D6/D7/5V/GND are wired: on the nRF + Wio-SX1262, D1-D5 and D8-D10 belong to the radio.\n"
+            "XIAO power: SYS → its BAT+ pad (underside) via a 2 mm pogo pin (or a wire through the hole beside it):\n"
+            "the XIAO's own battery input (PMOS → SGM6029 buck), no boost/diodes. JP5 (bridged) = 5 V-pin fallback.",
+            fontsize=10,
+        )
     )
     save(d, "3-xiao")
 
@@ -310,10 +360,14 @@ def ir():
         d += elm.Dot(open=True).label("+5V", loc="right")
 
     fet_driver(d, "IR PWM\n(XIAO D2)", "Q1", load)
-    d += elm.Label().at((0, -3.2)).label(
-        "6 × 3 mm 940 nm THT LEDs on the front, each with its own 75 Ω: (5 − 1.3) V / 75 Ω ≈ 50 mA,\n"
-        "~300 mA total while lit. The red check LED (back, JP3) lights whenever the IR is driven.",
-        fontsize=9,
+    d += (
+        elm.Label()
+        .at((0, -3.2))
+        .label(
+            "6 × 3 mm 940 nm THT LEDs on the front, each with its own 75 Ω: (5 − 1.3) V / 75 Ω ≈ 50 mA,\n"
+            "~300 mA total while lit. The red check LED (back, JP3) lights whenever the IR is driven.",
+            fontsize=9,
+        )
     )
     save(d, "4-ir")
 
@@ -323,12 +377,21 @@ def buzzer():
     d = schemdraw.Drawing()
 
     def load(d, top):
-        d += elm.RBox().up(1.6).label("BZ1 MLT-8530\nmagnetic, 3.6 V / 95 mA", loc="bottom", fontsize=9)
+        d += (
+            elm.RBox()
+            .up(1.6)
+            .label("BZ1 MLT-8530\nmagnetic, 3.6 V / 95 mA", loc="bottom", fontsize=9)
+        )
         a = d.here
         d += elm.Resistor().up(1.6).label("33R 1210", loc="left", fontsize=9)
         d += elm.Dot(open=True).label("+5V", loc="top")
         d += elm.Line().at(top).left(1.8)
-        d += elm.Diode().up(a[1] - top[1]).reverse().label("1N4148W\nflyback", loc="left", fontsize=9)
+        d += (
+            elm.Diode()
+            .up(a[1] - top[1])
+            .reverse()
+            .label("1N4148W\nflyback", loc="left", fontsize=9)
+        )
         d += elm.Line().right(1.8)
 
     fet_driver(d, "BUZZER PWM\n(XIAO D3)", "Q2", load)
@@ -370,11 +433,15 @@ def i2c():
         d += elm.Dot().at((x + 0.5, scl_y))
         d += elm.Line().down(1.4)
         d += elm.Label().at((x + 0.25, scl_y - 2.0)).label(name, fontsize=8)
-    d += elm.Label().at((sda[0] + 9.0, scl_y - 3.6)).label(
-        "One pull-up pair for the whole bus (cut JP2 if an external module brings its own).\n"
-        "SHT41 exists only at 0x44, so the onboard one is the SHT40-CD1B variant at 0x46.\n"
-        "SRV05-4 ESD on SDA/SCL/REED (they leave the box on cables). SC16IS740: A1=A0=VDD, 14.7456 MHz osc.",
-        fontsize=9,
+    d += (
+        elm.Label()
+        .at((sda[0] + 9.0, scl_y - 3.6))
+        .label(
+            "One pull-up pair for the whole bus (cut JP2 if an external module brings its own).\n"
+            "SHT41 exists only at 0x44, so the onboard one is the SHT40-CD1B variant at 0x46.\n"
+            "SRV05-4 ESD on SDA/SCL/REED (they leave the box on cables). SC16IS740: A1=A0=VDD, 14.7456 MHz osc.",
+            fontsize=9,
+        )
     )
     save(d, "6-i2c")
 
@@ -400,13 +467,17 @@ def io():
     r = d.here
     d += elm.Resistor().up(1.4).label("10k → 3V3", loc="right", fontsize=9)
     d += elm.Line().at(r).right(1.2).label("→ XIAO D0", loc="right", fontsize=10)
-    d += elm.Label().at((ic.OUT[0] + 2.0, ic.OUT[1] - 3.0)).label(
-        "Connectors (three families, nothing fits the wrong socket): SOLAR = 3.5 mm screw terminal,\n"
-        "BATTERY = JST-PH 2 mm, REED = JST-SH 2-pin, QWIIC = JST-SH 4-pin; OLED 1×4 socket (seen from the back: VCC GND SCL SDA), radio XIAO 2×7 sockets.\n"
-        "BUTTON TS-1187A to GND on D4 (10k pull-up, 100n): tap = next OLED page, hold 10 s = factory reset, wakes from deep sleep.\n"
-        "EXT header 1×14 (2.54 mm, back): 5V · 3V3 · GND · TX · RX · GP0–GP6 (TCA9534) · GND · GND. TX/RX = the SC16IS740 UART\n"
-        "through 1k, 3.3 V logic — use it for GPS/debug when no radio is plugged in (never both at once).",
-        fontsize=9,
+    d += (
+        elm.Label()
+        .at((ic.OUT[0] + 2.0, ic.OUT[1] - 3.0))
+        .label(
+            "Connectors (three families, nothing fits the wrong socket): SOLAR = 3.5 mm screw terminal,\n"
+            "BATTERY = JST-PH 2 mm, REED = JST-SH 2-pin, QWIIC = JST-SH 4-pin; OLED 1×4 socket (seen from the back: VCC GND SCL SDA), radio XIAO 2×7 sockets.\n"
+            "BUTTON TS-1187A to GND on D4 (10k pull-up, 100n): tap = next OLED page, hold 10 s = factory reset, wakes from deep sleep.\n"
+            "EXT header 1×14 (2.54 mm, back): 5V · 3V3 · GND · TX · RX · GP0–GP6 (TCA9534) · GND · GND. TX/RX = the SC16IS740 UART\n"
+            "through 1k, 3.3 V logic — use it for GPS/debug when no radio is plugged in (never both at once).",
+            fontsize=9,
+        )
     )
     save(d, "7-io")
 

@@ -399,8 +399,15 @@ async def put_prusa(
     await session.commit()
     svc = request.app.state.prusa
     svc.reset(device_id)
-    log.info("[%s] prusa connect enabled=%s interval=%ss", device_id, body.enabled, device.prusa_interval_s)
-    return svc.info(device_id, device.prusa_enabled, device.prusa_interval_s, bool(device.prusa_token))
+    log.info(
+        "[%s] prusa connect enabled=%s interval=%ss",
+        device_id,
+        body.enabled,
+        device.prusa_interval_s,
+    )
+    return svc.info(
+        device_id, device.prusa_enabled, device.prusa_interval_s, bool(device.prusa_token)
+    )
 
 
 @router.delete("/devices/{device_id}/prusa/token")

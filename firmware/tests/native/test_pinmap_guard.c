@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "pinmap_guard_core.h"
+#include "text_util.h"
 
 static const char *GOOD = "board=classic\npin_d4=i2c0_sda\npin_d5=i2c0_scl\npin_d3=button\n";
 
@@ -96,7 +97,7 @@ static void test_storage(void) {
         const char *fv[] = {"auto", "ON", "0", "none", "32", "OFF"};
         for (size_t i = 0; i < 6; i++) {
             bk[nk++] = fixed[i];
-            n += (size_t)snprintf(bigfull + n, sizeof(bigfull) - n, "%s=%s\n", fixed[i], fv[i]);
+            n = text_appendf(bigfull, sizeof(bigfull), n, "%s=%s\n", fixed[i], fv[i]);
         }
         for (int sl = 0; sl < 43; sl++) {
             const char *suf[] = {"", "_inv", "_pwr"};
@@ -108,7 +109,7 @@ static void test_storage(void) {
                 if (k == 0 && sl == 4) v = "i2c0_sda";
                 if (k == 0 && sl == 5) v = "i2c0_scl";
                 if (k == 0 && sl == 6) v = "buzzer";
-                n += (size_t)snprintf(bigfull + n, sizeof(bigfull) - n, "%s=%s\n", nm, v);
+                n = text_appendf(bigfull, sizeof(bigfull), n, "%s=%s\n", nm, v);
             }
         }
         assert(pmg_compact(bigfull, bigc, sizeof(bigc), pmg_ref_default));

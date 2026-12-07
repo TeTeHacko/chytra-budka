@@ -56,10 +56,10 @@ done
 # flash_args names the bench images by path relative to the build dir; keep
 # that layout so `esptool write-flash @flash_args` works from bench/.
 cp build/flash_args build/project_description.json "$OUT/bench/"
-for f in $(grep -oE '[^ ]+\.bin' build/flash_args); do
+while IFS= read -r f; do
   mkdir -p "$OUT/bench/$(dirname "$f")"
   cp "build/$f" "$OUT/bench/$f"
-done
+done < <(grep -oE '[^ ]+\.bin' build/flash_args)
 
 COMMIT="$(git -C "$FW_DIR" rev-parse HEAD 2>/dev/null || echo "${CB_COMMIT:-unknown}")"
 python3 - "$OUT/bundle.json" "$VERSION" "$COMMIT" "${IDF_VERSION:-$(idf.py --version 2>/dev/null)}" <<'EOF'

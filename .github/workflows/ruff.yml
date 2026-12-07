@@ -1,0 +1,33 @@
+---
+# Python lint + format. One workflow per badge in README.md: the rules
+# themselves live in .pre-commit-config.yaml, this only runs those hooks.
+name: ruff
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Read-only token: these jobs only check out and run checks.
+permissions:
+  contents: read
+
+jobs:
+  ruff:
+    name: ruff check + format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - uses: pre-commit/action@v3.0.1
+        with:
+          extra_args: ruff-check --all-files --show-diff-on-failure
+
+      - uses: pre-commit/action@v3.0.1
+        with:
+          extra_args: ruff-format --all-files --show-diff-on-failure

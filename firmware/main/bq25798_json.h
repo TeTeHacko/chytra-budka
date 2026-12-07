@@ -19,6 +19,7 @@
 #include <stdio.h>
 
 #include "bq25798_regs.h"
+#include "text_util.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -35,7 +36,7 @@ static inline int bq_charger_json(const bq_status_t *s, const bq_adc_t *a, bool 
     char errs[BQ_DIAG_ERRS * 12 + 1];   /* "w0F=0107," per failed op */
     errs[0] = '\0';
     for (int i = 0, o = 0; i < d->bad_nerr && i < BQ_DIAG_ERRS; i++)
-        o += snprintf(errs + o, sizeof(errs) - (size_t)o, "%s%c%02X=%04X", i ? "," : "",
+        o = text_appendf(errs, sizeof(errs), o, "%s%c%02X=%04X", i ? "," : "",
                       d->bad_err[i].op, d->bad_err[i].reg, d->bad_err[i].err);
     /* Per channel (#211): a channel the gate dropped is null, not 0. */
     char vb[8], ib[8], vt[8], it[8], vs[8], td[12];

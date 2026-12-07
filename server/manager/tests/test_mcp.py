@@ -398,7 +398,9 @@ async def test_origin_is_compared_to_the_public_url_not_to_a_spoofed_host(world,
     # the REST CSRF check shares the rule
     await login(w)
     r = await w.c.post(
-        "/api/tokens", json={"name": "x"}, headers={**HDR, "Origin": "https://evil.example", "Host": "evil.example"}
+        "/api/tokens",
+        json={"name": "x"},
+        headers={**HDR, "Origin": "https://evil.example", "Host": "evil.example"},
     )
     assert r.status_code == 403
 
@@ -408,7 +410,9 @@ async def test_audit_fields_are_bounded_and_responses_are_not_cached(world):
     tok, c = await setup(w)
     r = await rpc(c, tok, "tools/list")
     assert r.headers["cache-control"] == "private, no-store"
-    r = await rpc(c, tok, "tools/call", {"name": "x" * 5000, "arguments": {"device_id": "d" * 5000}})
+    r = await rpc(
+        c, tok, "tools/call", {"name": "x" * 5000, "arguments": {"device_id": "d" * 5000}}
+    )
     assert r.status_code == 403 and r.headers["cache-control"] == "private, no-store"
     res = await call(c, tok, "get_device", device_id="d" * 5000)  # fails validation, still audited
     assert res["isError"]

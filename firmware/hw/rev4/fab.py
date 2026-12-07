@@ -84,7 +84,7 @@ def main():
     for p in smt.values():
         groups.setdefault(p["lcsc"], []).append(p)
     with open(os.path.join(FAB, "bom.csv"), "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
         for lcsc, ps in sorted(groups.items(), key=lambda kv: kv[1][0]["ref"]):
             refs = sorted(
@@ -112,7 +112,7 @@ def main():
             BOARD,
         )
         with open(pos) as f, open(os.path.join(FAB, "cpl.csv"), "w", newline="") as out:
-            w = csv.writer(out)
+            w = csv.writer(out, lineterminator="\n")
             w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
             for row in csv.DictReader(f):
                 if row["Ref"] in smt:

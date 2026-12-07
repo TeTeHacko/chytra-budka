@@ -475,7 +475,11 @@ class McpGate:
 
             async def no_store(message: Message) -> None:
                 if message["type"] == "http.response.start":
-                    hdrs = [(k, v) for k, v in message.get("headers", []) if k.lower() != b"cache-control"]
+                    hdrs = [
+                        (k, v)
+                        for k, v in message.get("headers", [])
+                        if k.lower() != b"cache-control"
+                    ]
                     hdrs.append((b"cache-control", b"private, no-store"))
                     message = {**message, "headers": hdrs}
                 await send(message)
@@ -529,7 +533,9 @@ class McpGate:
                     ip=ip,
                     surface="mcp",
                     operation=f"mcp.{tool}"[:96] if isinstance(tool, str) else "mcp.?",
-                    device_id=raw_dev if isinstance(raw_dev, str) and DEVICE_ID_RE.fullmatch(raw_dev) else None,
+                    device_id=raw_dev
+                    if isinstance(raw_dev, str) and DEVICE_ID_RE.fullmatch(raw_dev)
+                    else None,
                     result="403",
                     detail={"tool": tool[:96] if isinstance(tool, str) else None},
                 )

@@ -70,6 +70,42 @@ int main(void) {
     assert(left == 0 && !text_append(&p, &left, "x"));
     assert(strlen(b) < sizeof(b));
 
+    /* text_appendf (#244): the offset form that replaced every
+     * `o += snprintf(buf + o, cap - o, …)`. The old chain, after one
+     * truncation, passed `cap - o` as a wrapped size_t and wrote past buf. */
+    {
+        struct { char buf[8]; unsigned char canary[24]; } g;
+        memset(&g, 0xA5, sizeof(g));
+        int o = 0;
+        o = text_appendf(g.buf, sizeof(g.buf), o, "%s", "abc");
+        assert(o == 3 && strcmp(g.buf, "abc") == 0);
+        o = text_appendf(g.buf, sizeof(g.buf), o, "%d", 4567);       /* exactly fills: 7 + NUL */
+        assert(o == 7 && strcmp(g.buf, "abc4567") == 0);
+        o = text_appendf(g.buf, sizeof(g.buf), 3, "%s", "defghij");  /* truncates */
+        assert(o == (int)sizeof(g.buf));                             /* = cap: callers' `o < cap` guards hold */
+        assert(strcmp(g.buf, "abcdefg") == 0);                       /* cut, NUL at cap - 1 */
+        for (int i = 0; i < 5; i++)                                  /* the old bug: these wrote past buf */
+            o = text_appendf(g.buf, sizeof(g.buf), o, "%s", "0123456789");
+        assert(o == (int)sizeof(g.buf) && strcmp(g.buf, "abcdefg") == 0);
+        for (size_t i = 0; i < sizeof(g.canary); i++) assert(g.canary[i] == 0xA5);
+        /* an earlier error (negative) and an empty buffer write nothing */
+        assert(text_appendf(g.buf, sizeof(g.buf), -1, "x") == -1);
+        assert(text_appendf(g.buf, 0, 0, "x") == 0);
+        assert(strcmp(g.buf, "abcdefg") == 0);
+        /* every chain length into every cap: never past cap, always a prefix */
+        for (size_t cap = 1; cap <= 64; cap++) {
+            struct { char buf[64]; unsigned char canary[8]; } h;
+            memset(&h, 0xA5, sizeof(h));
+            int k = 0;
+            for (int i = 0; i < 20; i++) k = text_appendf(h.buf, cap, k, "%s%d", i ? "," : "", i);
+            assert(k >= 0 && (size_t)k <= cap);
+            assert(strlen(h.buf) < cap);
+            assert(strncmp(h.buf, "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19", strlen(h.buf)) == 0);
+            if (cap < sizeof(h.buf)) assert((unsigned char)h.buf[cap] == 0xA5);
+            for (size_t i = 0; i < sizeof(h.canary); i++) assert(h.canary[i] == 0xA5);
+        }
+    }
+
     printf("test_text_append: OK (rev4 list %zu B)\n", full);
     return 0;
 }

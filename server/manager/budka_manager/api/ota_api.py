@@ -60,7 +60,9 @@ async def upload(
     ota_dir = get_settings().ota_dir
     try:
         if elf_data is not None:  # validate before the bin goes live
-            elf_sha = ota.store_elf(ota_dir, elf_data, ota.parse_manifest(manifest_raw).get("version"))
+            elf_sha = ota.store_elf(
+                ota_dir, elf_data, ota.parse_manifest(manifest_raw).get("version")
+            )
         result = ota.publish(ota_dir, bin_data, manifest_raw)
     except ota.OtaError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e

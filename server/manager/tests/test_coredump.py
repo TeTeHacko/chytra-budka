@@ -31,7 +31,13 @@ SECRET = "hunter2-psk"
 
 
 def boot(**kw):
-    b = {"coredump": True, "coredump_sha": SHA, "coredump_bytes": 13000, "coredump_crc": "ab12", "version": "v0.19.18"}
+    b = {
+        "coredump": True,
+        "coredump_sha": SHA,
+        "coredump_bytes": 13000,
+        "coredump_crc": "ab12",
+        "version": "v0.19.18",
+    }
     b.update(kw)
     return json.dumps(b).encode()
 
@@ -66,8 +72,12 @@ async def env(tmp_path):
         reported.append(cdm.build_event(device_id, d, meta, "e" * 32, 0.0))
         return "e" * 32
 
-    settings = SimpleNamespace(coredump_auto=True, ota_dir=tmp_path, coredump_gdb="", coredump_skip_set={"cb-bench1"})
-    col = cdm.CoreDumpCollector(settings, registry, SimpleNamespace(publish_raw=publish_raw), sessions, decoder, reporter)
+    settings = SimpleNamespace(
+        coredump_auto=True, ota_dir=tmp_path, coredump_gdb="", coredump_skip_set={"cb-bench1"}
+    )
+    col = cdm.CoreDumpCollector(
+        settings, registry, SimpleNamespace(publish_raw=publish_raw), sessions, decoder, reporter
+    )
 
     async def settle():
         while col._tasks:
@@ -78,7 +88,14 @@ async def env(tmp_path):
             return list((await s.scalars(select(CoreDump))).all())
 
     yield SimpleNamespace(
-        col=col, registry=registry, sent=sent, calls=calls, reported=reported, settle=settle, rows=rows, ota=tmp_path
+        col=col,
+        registry=registry,
+        sent=sent,
+        calls=calls,
+        reported=reported,
+        settle=settle,
+        rows=rows,
+        ota=tmp_path,
     )
     await engine.dispose()
 
@@ -86,7 +103,9 @@ async def env(tmp_path):
 def test_identity_needs_a_dump_with_sha_and_size():
     assert cdm.CoreDumpCollector.identity(json.loads(boot())) == (SHA, 13000, "ab12")
     assert cdm.CoreDumpCollector.identity({"coredump": False}) is None
-    assert cdm.CoreDumpCollector.identity({"coredump": True, "coredump_sha": SHA}) is None  # no size
+    assert (
+        cdm.CoreDumpCollector.identity({"coredump": True, "coredump_sha": SHA}) is None
+    )  # no size
     assert cdm.CoreDumpCollector.identity({"coredump": True, "coredump_bytes": 5}) is None  # no sha
     # firmware without the crc field
     old = json.loads(boot())
@@ -133,7 +152,9 @@ async def test_missing_elf_keeps_the_dump(env):
     assert env.sent == [] and env.calls["decode"] == 0
 
 
-@pytest.mark.parametrize("out", [dec.Decoded(ok=False, reason="esp-coredump rc 3: bad core"), RuntimeError("boom")])
+@pytest.mark.parametrize(
+    "out", [dec.Decoded(ok=False, reason="esp-coredump rc 3: bad core"), RuntimeError("boom")]
+)
 async def test_decode_failure_keeps_the_dump(env, out):
     ota.store_elf(env.ota, ELF)
     env.calls["decode_out"] = out
@@ -181,10 +202,16 @@ async def test_glitchtip_envelope_is_posted_with_the_key(tmp_path):
     seen = {}
 
     def handler(req: httpx.Request) -> httpx.Response:
-        seen["url"], seen["auth"], seen["body"] = str(req.url), req.headers["x-sentry-auth"], req.content.decode()
+        seen["url"], seen["auth"], seen["body"] = (
+            str(req.url),
+            req.headers["x-sentry-auth"],
+            req.content.decode(),
+        )
         return httpx.Response(200, json={})
 
-    settings = SimpleNamespace(read_token=lambda p: Path(p).read_text().strip(), glitchtip_dsn_file=dsn)
+    settings = SimpleNamespace(
+        read_token=lambda p: Path(p).read_text().strip(), glitchtip_dsn_file=dsn
+    )
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     eid = await cdm.GlitchTipReporter(settings, client)(DEV, GOOD, {"release": "v1", "sha": SHA})
     assert seen["url"] == "https://gt.example.cz/api/7/envelope/"
@@ -198,7 +225,9 @@ async def test_glitchtip_error_is_a_report_failure(tmp_path):
     dsn = tmp_path / "dsn"
     dsn.write_text("https://k@gt.example.cz/7")
     client = httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(503)))
-    settings = SimpleNamespace(read_token=lambda p: Path(p).read_text().strip(), glitchtip_dsn_file=dsn)
+    settings = SimpleNamespace(
+        read_token=lambda p: Path(p).read_text().strip(), glitchtip_dsn_file=dsn
+    )
     with pytest.raises(cdm.CollectError) as e:
         await cdm.GlitchTipReporter(settings, client)(DEV, GOOD, {})
     assert e.value.status == "report-failed" and "503" in e.value.detail
@@ -256,13 +285,37 @@ def test_detail_shows_decoded_facts_only():
 
     assert _coredump_json(None) is None
     row = CoreDump(
-        device_id=DEV, sha=SHA, size=5, crc="", status="erased", detail="x", task="httpd",
-        reason="LoadProhibitedCause", frames=json.dumps([{"fn": f"f{i}", "file": "", "line": 0, "addr": ""} for i in range(9)]),
-        release="v1", event_id="e", updated_at=__import__("datetime").datetime(2026, 11, 11, 12, 0),
+        device_id=DEV,
+        sha=SHA,
+        size=5,
+        crc="",
+        status="erased",
+        detail="x",
+        task="httpd",
+        reason="LoadProhibitedCause",
+        frames=json.dumps([{"fn": f"f{i}", "file": "", "line": 0, "addr": ""} for i in range(9)]),
+        release="v1",
+        event_id="e",
+        updated_at=__import__("datetime").datetime(2026, 11, 11, 12, 0),
     )
     out = _coredump_json(row)
-    assert out["status"] == "erased" and len(out["frames"]) == 4 and out["updated_at"].startswith("2026-11-11T12:00")
-    assert set(out) == {"status", "detail", "sha", "size", "task", "reason", "frames", "release", "event_id", "updated_at"}
+    assert (
+        out["status"] == "erased"
+        and len(out["frames"]) == 4
+        and out["updated_at"].startswith("2026-11-11T12:00")
+    )
+    assert set(out) == {
+        "status",
+        "detail",
+        "sha",
+        "size",
+        "task",
+        "reason",
+        "frames",
+        "release",
+        "event_id",
+        "updated_at",
+    }
 
 
 async def test_bench_boards_are_left_alone(env):

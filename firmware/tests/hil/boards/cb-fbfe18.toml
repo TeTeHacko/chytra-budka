@@ -40,8 +40,11 @@ buzzer = true
 audio  = "buzzer_d6"     # test_audio variant (audio_matrix.toml)
 capture_led = true
 mc_tx  = "xiao-nrf"     # MeshCore sensor listening on d0
-# bus0 on d4/d5. 0x29 also ACKs — not identified, not listed.
-i2c0   = { 0x3c = "ssd1306", 0x40 = "ina226", 0x44 = "sht41", 0x77 = "bmp388" }
+# bus0 on d4/d5. 0x29 also ACKed before 2026-12-06 — not identified, not listed.
+# 2026-12-07: the BMP388 (0x77) no longer ACKs since the bench went back into the
+# breadboard (0x29 is gone too: probably a module not reconnected). Taken out so the
+# v0.19.21 OTA gate can run; put `0x77 = "bmp388"` back once it is reconnected.
+i2c0   = { 0x3c = "ssd1306", 0x40 = "ina226", 0x44 = "sht41" }
 # Supply-rail stand-in: the capture LED's pad (an LED through a resistor) —
 # nothing real hangs on it, so HIL may drive it as power.1.
 supply1 = { slot = "d7", dry = true }

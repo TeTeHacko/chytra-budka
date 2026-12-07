@@ -42,7 +42,7 @@ UNIT_BINS := $(BUILD)/test_vad $(BUILD)/test_vad_wrap $(BUILD)/test_mode_fsm \
              $(BUILD)/test_flac_encoder $(BUILD)/test_sd_layout $(BUILD)/test_knob_desc $(BUILD)/test_ir_level $(BUILD)/test_ota_diag $(BUILD)/test_audio_alloc $(BUILD)/test_ms_timeouts $(BUILD)/test_profile_republish $(BUILD)/test_ble_guard $(BUILD)/test_ram_placement $(BUILD)/test_photo_hold \
              $(BUILD)/test_ble_parse $(BUILD)/test_exif \
              $(BUILD)/test_device_url $(BUILD)/test_melody \
-             $(BUILD)/test_flat_json $(BUILD)/test_web_token \
+             $(BUILD)/test_flat_json \
              $(BUILD)/test_bmp280_comp $(BUILD)/test_spl07_comp \
              $(BUILD)/test_bq25798 $(BUILD)/test_pinmap \
              $(BUILD)/test_pinio $(BUILD)/test_power_rail \
@@ -77,11 +77,11 @@ HASH := \#
 MBEDTLS_MAJOR := $(shell echo '$(HASH)include <mbedtls/build_info.h>' | $(CC) -E -dM - 2>/dev/null | sed -n 's/^$(HASH)define MBEDTLS_VERSION_MAJOR \([0-9]*\).*/\1/p')
 MBEDTLS_OK := $(shell test "$(MBEDTLS_MAJOR)" -ge 4 2>/dev/null && echo yes)
 ifeq ($(MBEDTLS_OK),yes)
-UNIT_BINS += $(BUILD)/test_csr $(BUILD)/test_san_fp $(BUILD)/test_subca_chain
+UNIT_BINS += $(BUILD)/test_csr $(BUILD)/test_san_fp $(BUILD)/test_subca_chain $(BUILD)/test_web_token
 endif
 ALL_BINS  := $(UNIT_BINS) $(BUILD)/stream_to_relay
 
-.PHONY: hil-unit all test clean stream-to-relay
+.PHONY: hil-unit all test clean stream-to-relay pki
 all: $(ALL_BINS)
 
 $(BUILD):
@@ -202,8 +202,15 @@ $(BUILD)/test_subca_chain: test_subca_chain.c $(BUILD)/tls_enroll.o | $(BUILD) $
 	      -include esp_shim.h \
 	      $(filter %.c %.o,$^) -o $@ $(MBEDTLS_LIBS)
 
-# Fresh throwaway PKI per build (openssl CLI) for test_subca_chain.
+# Fresh throwaway PKI (openssl CLI) for test_subca_chain. Its certs live 30
+# days, so `make test` regenerates it on EVERY run (`pki`, ~0.2 s): a build/
+# that regenerated only when gen_subca_pki.sh changed failed leaf_main with
+# -0x2700 once they expired (#241). The script itself refuses certs that
+# expire within a day.
 $(BUILD)/pki/root.pem: gen_subca_pki.sh | $(BUILD)
+	rm -rf $(BUILD)/pki && ./gen_subca_pki.sh $(BUILD)/pki
+
+pki: | $(BUILD)
 	rm -rf $(BUILD)/pki && ./gen_subca_pki.sh $(BUILD)/pki
 
 # tls_store.c on host: NVS APIs stubbed (nvs_stub.c). The native test
@@ -358,6 +365,23 @@ lint-delays:
 	fi
 	@echo "  ok — no bare sub-tick vTaskDelay"
 
+# Grep-gate against the `o += snprintf(buf + o, cap - o, …)` accumulator
+# (#244, CodeQL cpp/overflowing-snprintf): a truncation leaves o past the
+# end, `cap - o` wraps to a huge size_t and the next call writes past the
+# buffer. Use text_appendf / text_append (text_util.h). Comment lines that
+# quote the old pattern are skipped.
+SNPRINTF_ACC_RE := \+= *(\([a-z_ ]+\) *)?v?snprintf *\(
+.PHONY: lint-snprintf
+lint-snprintf:
+	@echo "== lint: no '+= snprintf(' accumulators (use text_appendf) =="
+	@if grep -rnE '$(SNPRINTF_ACC_RE)' $(MAIN_DIR) $(CURDIR)/../../components $(CURDIR) --include='*.c' --include='*.h' --include='*.cpp' \
+	    | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(\*|/\*|//)'; then \
+	  echo "ERROR: '+= snprintf(' above overflows on truncation (size_t wrap)."; \
+	  echo "       Use o = text_appendf(buf, cap, o, ...) from text_util.h."; \
+	  exit 1; \
+	fi
+	@echo "  ok — no snprintf accumulators"
+
 # The HIL harness's pure helpers (tests/hil_unit, no board): the venv of
 # this tree's tests/hil, else the main checkout's, else a python3 with pytest.
 HIL_PY := $(firstword $(wildcard ../hil/.venv/bin/python) $(wildcard $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/../firmware/tests/hil/.venv/bin/python))
@@ -367,10 +391,10 @@ hil-unit:
 	  echo "== hil_unit =="; $$py -m pytest -q -p no:cacheprovider ../hil_unit; \
 	else echo "NOTE: tests/hil_unit SKIPPED — no python with pytest (make the tests/hil venv)"; fi
 
-test: lint-delays $(UNIT_BINS) hil-unit
+test: lint-delays lint-snprintf $(if $(MBEDTLS_OK),pki) $(UNIT_BINS) hil-unit
 	@set -e; for b in $(UNIT_BINS); do echo "== $$b =="; PKI_DIR=$(BUILD)/pki $$b; done
 	@if [ "$(MBEDTLS_OK)" != "yes" ]; then \
-	  echo "NOTE: test_csr + test_san_fp + test_subca_chain SKIPPED — host mbedtls major='$(MBEDTLS_MAJOR)' < 4;"; \
+	  echo "NOTE: test_csr + test_san_fp + test_subca_chain + test_web_token SKIPPED — host mbedtls major='$(MBEDTLS_MAJOR)' < 4;"; \
 	  echo "      firmware uses the mbedtls 4.x API (IDF v6.1). Install mbedtls >= 4 to run them."; \
 	fi
 	@echo "ALL UNIT TESTS PASSED"

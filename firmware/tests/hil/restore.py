@@ -19,7 +19,10 @@ import hil_board
 
 def main() -> int:
     board = hil_board.current()
-    creds = {"user": os.environ.get("CB_MQTT_USER", ""), "password": os.environ.get("CB_MQTT_PASS", "")}
+    creds = {
+        "user": os.environ.get("CB_MQTT_USER", ""),
+        "password": os.environ.get("CB_MQTT_PASS", ""),
+    }
     if not conftest._wait_availability(board.id, creds, b"online", timeout=30.0):
         print(f"{board.id} is not MQTT-online", file=sys.stderr)
         return 1

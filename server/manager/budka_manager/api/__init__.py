@@ -76,7 +76,9 @@ async def _flush_last_active(registry, every: float = 60.0) -> None:
                     if row is None:
                         row = Device(device_id=did, approved=False)
                         session.add(row)
-                    row.last_seen = datetime.fromtimestamp(dev.last_active, UTC).replace(tzinfo=None)
+                    row.last_seen = datetime.fromtimestamp(dev.last_active, UTC).replace(
+                        tzinfo=None
+                    )
                     written[did] = dev.last_active
                 await session.commit()
         except Exception:
@@ -111,7 +113,9 @@ async def _lifespan(app: FastAPI):
             dev = registry.device(row.device_id)
             dev.name = row.name
             dev.sort_order = row.sort_order
-            dev.last_active = row.last_seen.replace(tzinfo=UTC).timestamp() if row.last_seen else 0.0
+            dev.last_active = (
+                row.last_seen.replace(tzinfo=UTC).timestamp() if row.last_seen else 0.0
+            )
 
     await archiver.startup_scan()
     await archiver.restore_latest()

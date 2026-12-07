@@ -41,6 +41,37 @@ static inline bool text_append(char **p, size_t *left, const char *fmt, ...) {
 }
 
 /*
+ * Offset form of text_append for the `o = text_appendf(buf, cap, o, …)`
+ * chains (#244). Replaces `o += snprintf(buf + o, cap - o, …)`, which on a
+ * truncation moved o past the end, so the next `cap - o` wrapped to a huge
+ * size_t and the next call wrote past the buffer.
+ *
+ * Returns the new offset. A truncated append returns exactly cap (the text is
+ * cut and NUL-terminated at cap - 1), and from o >= cap nothing is written
+ * and o comes back unchanged — so the callers' existing `o < cap` guards and
+ * `o >= cap → truncated` checks keep working, but o never runs past cap and
+ * `cap - o` never wraps. A negative o (an earlier error) is returned
+ * unchanged with nothing written. A caller that uses o as a length after a
+ * possible truncation clamps it to cap - 1.
+ */
+static inline int text_appendf(char *buf, size_t cap, int o, const char *fmt, ...)
+    __attribute__((format(printf, 4, 5)));
+
+static inline int text_appendf(char *buf, size_t cap, int o, const char *fmt, ...) {
+    if (!buf || cap == 0 || o < 0 || (size_t)o >= cap) return o;
+    va_list ap;
+    va_start(ap, fmt);
+    int w = vsnprintf(buf + o, cap - (size_t)o, fmt, ap);
+    va_end(ap);
+    if (w < 0) {
+        buf[o] = '\0';
+        return o;
+    }
+    if ((size_t)w >= cap - (size_t)o) return (int)cap;
+    return o + w;
+}
+
+/*
  * Cut a trailing incomplete UTF-8 sequence off a NUL-terminated string, in
  * place. A byte-wise truncation (ours, or the sender's: a BLE "shortened local
  * name" is cut by bytes) can split a multi-byte character, which a page then

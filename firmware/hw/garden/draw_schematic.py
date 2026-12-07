@@ -38,6 +38,9 @@ def theme_svg(path):
     )
     s = s.replace("fill: #ffffff", "fill: var(--paper)")
     s = re.sub(r"(<svg [^>]*>)", lambda m: m.group(1) + "\n" + THEME_STYLE, s, count=1)
+    # matplotlib ends path-data lines with a space; strip it so the committed SVGs pass
+    # pre-commit's trailing-whitespace / end-of-file hooks after every regeneration (#243).
+    s = "\n".join(line.rstrip() for line in s.splitlines()).rstrip("\n") + "\n"
     with open(path, "w") as f:
         f.write(s)
 

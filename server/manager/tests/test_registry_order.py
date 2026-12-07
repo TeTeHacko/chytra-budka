@@ -10,12 +10,18 @@ DEV = "cb-0a1b2c"
 
 
 def _select(key: str) -> bytes:
-    return json.dumps({
-        "name": key, "uniq_id": f"{DEV}_{key}", "obj_id": f"{DEV}_{key}",
-        "stat_t": f"{DEV}/state/cfg/{key}", "cmd_t": f"{DEV}/cmd/cfg/{key}",
-        "ops": ["none", "button", "i2c0_sda"], "ent_cat": "config",
-        "dev": {"ids": [DEV]},
-    }).encode()
+    return json.dumps(
+        {
+            "name": key,
+            "uniq_id": f"{DEV}_{key}",
+            "obj_id": f"{DEV}_{key}",
+            "stat_t": f"{DEV}/state/cfg/{key}",
+            "cmd_t": f"{DEV}/cmd/cfg/{key}",
+            "ops": ["none", "button", "i2c0_sda"],
+            "ent_cat": "config",
+            "dev": {"ids": [DEV]},
+        }
+    ).encode()
 
 
 def _discover(reg: Registry, key: str) -> None:
@@ -99,7 +105,9 @@ def test_cleared_retained_state_drops_the_key():
     assert set(reg.devices[DEV].scalars) == {"motion_4"}
     assert f"{DEV}/state/motion_3" not in reg.devices[DEV].unclaimed
     # a claimed entity loses its value too
-    reg.on_discovery(DEV, _sensor("motion_count_2", f"{DEV}/state/motion_count_2"), "motion_count_2")
+    reg.on_discovery(
+        DEV, _sensor("motion_count_2", f"{DEV}/state/motion_count_2"), "motion_count_2"
+    )
     reg.on_state(DEV, "motion_count_2", b"14")
     reg.on_state(DEV, "motion_count_2", b"")
     assert reg.devices[DEV].entities[f"{DEV}_motion_count_2"].value is None

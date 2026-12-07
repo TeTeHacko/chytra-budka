@@ -199,16 +199,16 @@ static int test_trigger(void) {
     sd_layout_trigger_of("143022_0000000042_fb_fe_18_be_2.jpg", t, sizeof(t));
     CHECK(strcmp(t, "be_2") == 0);
     /* #144: 6-hex mactail, the form written since; old cards keep the above */
-    sd_layout_trigger_of("143022_0000000042_ex01_pir_2.jpg", t, sizeof(t));
+    sd_layout_trigger_of("143022_0000000042_0a1b2c_pir_2.jpg", t, sizeof(t));
     CHECK(strcmp(t, "pir_2") == 0);
-    sd_layout_trigger_of("143022_0000000042_ex01_pir.jpg", t, sizeof(t));
+    sd_layout_trigger_of("143022_0000000042_0a1b2c_pir.jpg", t, sizeof(t));
     CHECK(strcmp(t, "pir") == 0);
-    sd_layout_trigger_of("boot-0000000007_ex02_reed_open.jpg", t, sizeof(t));
+    sd_layout_trigger_of("boot-0000000007_0a1b2d_reed_open.jpg", t, sizeof(t));
     CHECK(strcmp(t, "reed_open") == 0);
     /* a hex-looking trigger after a 6-hex mactail stays whole */
-    sd_layout_trigger_of("143022_0000000042_ex01_be_2.jpg", t, sizeof(t));
+    sd_layout_trigger_of("143022_0000000042_0a1b2c_be_2.jpg", t, sizeof(t));
     CHECK(strcmp(t, "be_2") == 0);
-    sd_layout_trigger_of("143022_0000000042_ex01_abcdef.jpg", t, sizeof(t));
+    sd_layout_trigger_of("143022_0000000042_0a1b2c_abcdef.jpg", t, sizeof(t));
     CHECK(strcmp(t, "abcdef") == 0);
     /* MAC read failed at capture */
     sd_layout_trigger_of("143022_0000000042_unknown_pir_2.jpg", t, sizeof(t));

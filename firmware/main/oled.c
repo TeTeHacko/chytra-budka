@@ -47,6 +47,7 @@
 #include "speaker.h"
 #include "wifi_mgr.h"
 #include "i2c_bus.h"
+#include "text_util.h"
 
 static const char *TAG = "oled";
 
@@ -570,7 +571,7 @@ static bool fmt_sensor_row(char *line, size_t n, const cb_sensor_t *s) {
         const cb_chan_t *c = &s->chans[ci];
         float v;
         if (cb_chan_read(s, ci, &v) && isfinite(v)) {
-            off += snprintf(line + off, n - off, " %.*f%s", c->decimals,
+            off = text_appendf(line, n, off, " %.*f%s", c->decimals,
                             (double)v, oled_unit(c->unit));
             any = true;
         }
@@ -911,7 +912,7 @@ static void page_diag(void) {
     };
     int row = 1, col = 0, off = 0;
     for (size_t k = 0; k < sizeof(mod) / sizeof(mod[0]); k++) {
-        off += snprintf(line + off, sizeof(line) - off, "%-4s%c ", mod[k].n,
+        off = text_appendf(line, sizeof(line), off, "%-4s%c ", mod[k].n,
                         mod[k].ok ? 0x07 /* • */ : 'x');
         if (++col == 3) {
             fb_text(0, row++, line);

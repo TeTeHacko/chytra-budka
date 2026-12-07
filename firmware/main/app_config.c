@@ -1929,9 +1929,9 @@ void app_config_publish_meta(void) {
     if (groups) {
         size_t n = (size_t)snprintf(groups, gcap, "[");
         for (int g = 0; g < N_GROUPS && n < gcap; g++)
-            n += snprintf(groups + n, gcap - n, "%s{\"id\":\"%s\",\"cs\":\"%s\",\"en\":\"%s\"}",
+            n = text_appendf(groups, gcap, n, "%s{\"id\":\"%s\",\"cs\":\"%s\",\"en\":\"%s\"}",
                           g ? "," : "", CFG_GROUPS[g].id, CFG_GROUPS[g].cs, CFG_GROUPS[g].en);
-        if (n < gcap) n += snprintf(groups + n, gcap - n, "]");
+        if (n < gcap) n = text_appendf(groups, gcap, n, "]");
         snprintf(topic, sizeof(topic), "%s/meta/cfg_groups", base);
         if (n < gcap)
             mqtt_pub_state(topic, groups);
@@ -1967,7 +1967,7 @@ void app_config_publish_meta(void) {
         size_t k = 0;
 #define META_ADD(...)                                                            \
         do {                                                                     \
-            if (k < bcap) k += (size_t)snprintf(body + k, bcap - k, __VA_ARGS__); \
+            if (k < bcap) k = text_appendf(body, bcap, k, __VA_ARGS__); \
         } while (0)
         META_ADD("{\"g\":\"%s\",\"o\":%d,\"cs\":\"%s\",\"en\":\"%s\"", CFG_GROUPS[g].id,
                  order[g]++, cs, en);
@@ -2044,8 +2044,7 @@ bool app_config_form_row(size_t i, char *buf, size_t cap) {
     const cfg_entry_t *e = &SCHEMA[i];
     char cur[24];
     format_value((int)i, cur, sizeof(cur));
-    /* Build with text_append (truncation-safe): the old `n += snprintf(buf+n,
-     * cap-n, …)` accumulator underflows `cap-n` to ~4 GB and scribbles past
+    /* Build with text_append (truncation-safe): the old `n = text_appendf(buf, * cap, n, …)` accumulator underflows `cap-n` to ~4 GB and scribbles past
      * `buf` the moment any single append would truncate. Worst-case row (the
      * pin-function <select>) fits 512 B today, but a longer label / extra pin
      * function would have flipped it to a stack smash. text_append clamps. */
@@ -2593,9 +2592,10 @@ void app_config_publish_discovery(void) {
             int opt_pos = 0;
             options[opt_pos++] = '[';
             for (size_t k = 0; k < POWER_PROFILE_N; k++)
-                opt_pos += snprintf(options + opt_pos, sizeof(options) - opt_pos,
+                opt_pos = text_appendf(options, sizeof(options), opt_pos,
                                     "%s\"%s\"", k == 0 ? "" : ",",
                                     POWER_PROFILE_LABELS[k]);
+            if (opt_pos > (int)sizeof(options) - 2) opt_pos = (int)sizeof(options) - 2;  /* truncated: keep room for "]" (#244) */
             options[opt_pos++] = ']';
             options[opt_pos] = 0;
 
@@ -2646,9 +2646,10 @@ void app_config_publish_discovery(void) {
             int opt_pos = 0;
             options[opt_pos++] = '[';
             for (int fn = 0; fn < n_lab; fn++) {
-                opt_pos += snprintf(options + opt_pos, sizeof(options) - opt_pos,
+                opt_pos = text_appendf(options, sizeof(options), opt_pos,
                                     "%s\"%s\"", fn == 0 ? "" : ",", lab[fn]);
             }
+            if (opt_pos > (int)sizeof(options) - 2) opt_pos = (int)sizeof(options) - 2;  /* truncated: keep room for "]" (#244) */
             options[opt_pos++] = ']';
             options[opt_pos] = 0;
             snprintf(payload, sizeof(payload),

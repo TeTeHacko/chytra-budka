@@ -65,7 +65,8 @@ def test_elf_store_keeps_newest_ten_plus_pins(tmp_path):
     pinned_board = shas["v0.19.1"]
     pinned_dump = shas["v0.19.2"]
     removed = ota_prune.prune(
-        tmp_path, pinned_shas={pinned_board[:16], pinned_dump[:9]}  # a prefix is enough
+        tmp_path,
+        pinned_shas={pinned_board[:16], pinned_dump[:9]},  # a prefix is enough
     )
     left = {p.name.removesuffix(".elf.gz") for p in (tmp_path / "elf").glob("*.elf.gz")}
     expect = {shas[f"v0.19.{i}"] for i in range(4, 14)} | {pinned_board, pinned_dump}
@@ -112,12 +113,20 @@ async def test_pins_come_from_boards_and_unfinished_dumps(tmp_path, monkeypatch)
     monkeypatch.setattr(db, "session_factory", lambda: sessions)
     monkeypatch.setattr(ota_prune, "session_factory", lambda: sessions)
     async with sessions() as s:
-        s.add(CoreDump(device_id="cb-0a1b2c", sha="aaaaaaaaa", size=1, crc="", status="undecodable"))
+        s.add(
+            CoreDump(device_id="cb-0a1b2c", sha="aaaaaaaaa", size=1, crc="", status="undecodable")
+        )
         s.add(CoreDump(device_id="cb-0a1b2c", sha="bbbbbbbbb", size=2, crc="", status="erased"))
         await s.commit()
     reg = Registry()
-    reg.on_state("cb-0a1b2c", "fw_version", json.dumps({"version": "v0.19.18", "sha": "CCCCCCCCCCCCCCCC"}).encode())
-    reg.on_diag("cb-0a1b2c", "boot", json.dumps({"coredump": True, "coredump_sha": "ddddddddd"}).encode())
+    reg.on_state(
+        "cb-0a1b2c",
+        "fw_version",
+        json.dumps({"version": "v0.19.18", "sha": "CCCCCCCCCCCCCCCC"}).encode(),
+    )
+    reg.on_diag(
+        "cb-0a1b2c", "boot", json.dumps({"coredump": True, "coredump_sha": "ddddddddd"}).encode()
+    )
     versions, shas = await ota_prune.pins(SimpleNamespace(registry=reg))
     assert "v0.19.18" in versions
     assert shas == {"cccccccccccccccc", "ddddddddd", "aaaaaaaaa"}  # the erased row pins nothing

@@ -166,7 +166,9 @@ async def test_random_login_is_stored_only_when_the_board_takes_it(client):
     }
 
     link = (await c.get(f"/api/devices/{DEV}/local-link?path=/stream.mjpg?max=60")).json()
-    assert link["token"] and link["url"].startswith("https://cb-0a1b2c.home.example/stream.mjpg?max=60&t=")
+    assert link["token"] and link["url"].startswith(
+        "https://cb-0a1b2c.home.example/stream.mjpg?max=60&t="
+    )
     assert (await c.get(f"/api/devices/{DEV}/local-link?path=//evil")).status_code == 422
     # the operator's UI language rides along (#74); anything else is dropped
     link = (await c.get(f"/api/devices/{DEV}/local-link?path=/config&lang=cs")).json()
@@ -174,7 +176,9 @@ async def test_random_login_is_stored_only_when_the_board_takes_it(client):
     link = (await c.get(f"/api/devices/{DEV}/local-link?path=/&lang=xx")).json()
     assert "lang=" not in link["url"]
     # a fragment stays last, after the token and the language (#108)
-    link = (await c.get(f"/api/devices/{DEV}/local-link", params={"path": "/#live-mic", "lang": "en"})).json()
+    link = (
+        await c.get(f"/api/devices/{DEV}/local-link", params={"path": "/#live-mic", "lang": "en"})
+    ).json()
     assert link["token"] and link["url"].startswith("https://cb-0a1b2c.home.example/?t=")
     assert link["url"].endswith("&lang=en#live-mic")
 
@@ -231,8 +235,12 @@ async def test_device_detail_carries_boots(client):
     c, _, _, _ = client
     reg = c._transport.app.state.registry  # type: ignore[attr-defined]
     assert (await c.get(f"/api/devices/{DEV}")).json()["boots"] is None
-    reg.on_diag(DEV, "boots", b'{"boots":[{"seq":7,"start":"poweron","up_s":3,"exact":true,"t":0,'
-                              b'"stages":"","end":null,"wiped":"key"}]}')
+    reg.on_diag(
+        DEV,
+        "boots",
+        b'{"boots":[{"seq":7,"start":"poweron","up_s":3,"exact":true,"t":0,'
+        b'"stages":"","end":null,"wiped":"key"}]}',
+    )
     reg.on_diag(DEV, "boot", b'{"reset":"poweron","power_loop":true}')
     j = (await c.get(f"/api/devices/{DEV}")).json()
     assert j["boots"]["boots"][0]["wiped"] == "key" and j["boot"]["power_loop"] is True
@@ -274,11 +282,11 @@ async def test_custom_order_is_stored_and_listed(client):
     r = await c.put("/api/fleet/order", json={"order": ["cb-000003", "cb-000001", "cb-ffffff"]})
     assert r.status_code == 200, r.text
     assert r.json()["order"][:2] == ["cb-000003", "cb-000001"]  # placed first, in order
-    assert "cb-ffffff" not in r.json()["order"]                  # unknown id ignored
+    assert "cb-ffffff" not in r.json()["order"]  # unknown id ignored
     got = await listed()
     assert got[:2] == ["cb-000003", "cb-000001"]
-    assert got.index("cb-000002") > 1                            # unplaced → after
-    reg.device("cb-000000")                                      # a new board: after every placed one
+    assert got.index("cb-000002") > 1  # unplaced → after
+    reg.device("cb-000000")  # a new board: after every placed one
     got = await listed()
     assert got.index("cb-000000") > got.index("cb-000001")
     # in the DB, so it survives a restart

@@ -42,9 +42,12 @@ def _check(mqtt_rec, bench_id: str, url: str) -> dict:
             time.sleep(15)
             continue
         try:
-            raw = mqtt_rec.wait_for(f"{bench_id}/diag/ota",
-                                    lambda p: json.loads(p).get("url") == url,
-                                    timeout=60.0, since=t0)
+            raw = mqtt_rec.wait_for(
+                f"{bench_id}/diag/ota",
+                lambda p: json.loads(p).get("url") == url,
+                timeout=60.0,
+                since=t0,
+            )
         except TimeoutError:
             continue  # that state/ota belonged to a check of the previous URL
         return json.loads(raw)
@@ -54,8 +57,10 @@ def _check(mqtt_rec, bench_id: str, url: str) -> dict:
 @pytest.mark.state_change
 def test_diag_ota_names_the_failing_step(mqtt_rec, bench_id, request):
     def _restore() -> None:
-        for fn in (lambda: _set_ota_url(mqtt_rec, bench_id, CANONICAL_OTA_URL),
-                   lambda: _set_ota_enabled(mqtt_rec, bench_id, False)):
+        for fn in (
+            lambda: _set_ota_url(mqtt_rec, bench_id, CANONICAL_OTA_URL),
+            lambda: _set_ota_enabled(mqtt_rec, bench_id, False),
+        ):
             try:
                 fn()
             except (TimeoutError, AssertionError):

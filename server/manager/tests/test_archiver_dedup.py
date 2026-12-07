@@ -139,9 +139,17 @@ async def test_latest_photo_and_its_caption_survive_a_restart(tmp_path):
     cap = "2026-11-08 22:41:25 · pir · -47 dBm · 997 hPa · AGC 32"
     async with sessions() as s:
         for seq, c in ((1, "old"), (2, cap)):
-            s.add(Photo(device_id="cb-0a1b2c", seq=seq, day="20261108",
-                        rel_path=f"0a1b2c/20261108/22412{seq}_{seq}_pir.jpg", size=10, trigger="pir",
-                        meta_json=json.dumps({"cap": c})))
+            s.add(
+                Photo(
+                    device_id="cb-0a1b2c",
+                    seq=seq,
+                    day="20261108",
+                    rel_path=f"0a1b2c/20261108/22412{seq}_{seq}_pir.jpg",
+                    size=10,
+                    trigger="pir",
+                    meta_json=json.dumps({"cap": c}),
+                )
+            )
         await s.commit()
     a = Archiver.__new__(Archiver)
     a.sessions = sessions  # type: ignore[assignment]

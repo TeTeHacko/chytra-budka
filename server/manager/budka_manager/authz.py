@@ -181,7 +181,7 @@ def _int_in(text: str, lo: int, hi: int, what: str) -> int:
 
 
 def _tune(payload: str, *, allow_empty: bool) -> None:
-    """"f:ms,f:ms,..." (ms optional) as the board's melody_parse reads it."""
+    """ "f:ms,f:ms,..." (ms optional) as the board's melody_parse reads it."""
     s = payload.strip()
     if not s:
         if allow_empty:  # melody: the built-in demo

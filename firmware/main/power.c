@@ -16,6 +16,7 @@
 #include "mqtt.h"
 #include "pinmap.h"
 #include "pins.h"
+#include "text_util.h"
 
 static const char *TAG = "power";
 
@@ -245,10 +246,10 @@ void power_feeds(int ch, char *out, size_t cap) {
         char fn[PM_FN_MAX];
         pins_slot_fn(s, fn, sizeof(fn));
         if (strcmp(fn, "none") == 0) continue;
-        n += (size_t)snprintf(out + n, cap - n, "%s%s", n ? ", " : "", fn);
+        n = text_appendf(out, cap, n, "%s%s", n ? ", " : "", fn);
     }
     if (n < cap && app_config_get_int("oled_pwr") == ch)
-        n += (size_t)snprintf(out + n, cap - n, "%soled", n ? ", " : "");
+        n = text_appendf(out, cap, n, "%soled", n ? ", " : "");
     if (n < cap && app_config_get_int("mc_pwr") == ch)
         (void)snprintf(out + n, cap - n, "%sradio", n ? ", " : "");
 }
@@ -270,7 +271,7 @@ void power_publish_state(void) {
         /* lvl: the pad as read back (native rails), -1 on an expander. */
         int lvl = pm_slot_is_native(s_slot[ch]) ? gpio_get_level((gpio_num_t)pm_slot_gpio(s_slot[ch]))
                                                 : -1;
-        n += (size_t)snprintf(buf + n, cap - n,
+        n = text_appendf(buf, cap, n,
                               "%s{\"ch\":%d,\"s\":\"%s\",\"mode\":\"%s\",\"on\":%s,\"lvl\":%d,"
                               "\"refs\":%u,\"ovr\":\"%s\"}",
                               first ? "" : ",", ch, name, PWR_MODE_LABELS[r->mode],
@@ -279,7 +280,7 @@ void power_publish_state(void) {
         first = false;
     }
     xSemaphoreGive(s_lock);
-    if (n < cap) n += (size_t)snprintf(buf + n, cap - n, "]}");
+    if (n < cap) n = text_appendf(buf, cap, n, "]}");
     if (n >= cap) {
         ESP_LOGE(TAG, "state/power: buffer too small");
     } else {

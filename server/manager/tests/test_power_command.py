@@ -51,8 +51,19 @@ async def test_a_session_can_switch_a_rail(client, op):
 
 @pytest.mark.parametrize(
     "payload",
-    [None, "", "on", "{}", '{"ch":0,"op":"on"}', '{"ch":9,"op":"on"}', '{"ch":"2","op":"on"}',
-     '{"ch":true,"op":"on"}', '{"ch":2,"op":"toggle"}', '{"ch":2,"op":"on","x":1}', "not json"],
+    [
+        None,
+        "",
+        "on",
+        "{}",
+        '{"ch":0,"op":"on"}',
+        '{"ch":9,"op":"on"}',
+        '{"ch":"2","op":"on"}',
+        '{"ch":true,"op":"on"}',
+        '{"ch":2,"op":"toggle"}',
+        '{"ch":2,"op":"on","x":1}',
+        "not json",
+    ],
 )
 async def test_a_bad_payload_is_refused_before_publishing(client, payload):
     c, sent = client

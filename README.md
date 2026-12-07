@@ -1,6 +1,12 @@
 # Chytrá Budka — Solar-Ready Wildlife Camera/Mic Box
 
-[![ci](https://github.com/TeTeHacko/chytra-budka/actions/workflows/lint.yml/badge.svg)](https://github.com/TeTeHacko/chytra-budka/actions/workflows/lint.yml)
+[![tests](https://github.com/TeTeHacko/chytra-budka/actions/workflows/tests.yml/badge.svg)](https://github.com/TeTeHacko/chytra-budka/actions/workflows/tests.yml)
+[![lint](https://github.com/TeTeHacko/chytra-budka/actions/workflows/lint.yml/badge.svg)](https://github.com/TeTeHacko/chytra-budka/actions/workflows/lint.yml)
+[![ruff](https://github.com/TeTeHacko/chytra-budka/actions/workflows/ruff.yml/badge.svg)](https://github.com/TeTeHacko/chytra-budka/actions/workflows/ruff.yml)
+[![shell](https://github.com/TeTeHacko/chytra-budka/actions/workflows/shell.yml/badge.svg)](https://github.com/TeTeHacko/chytra-budka/actions/workflows/shell.yml)
+[![version](https://img.shields.io/github/v/tag/TeTeHacko/chytra-budka?sort=semver&label=version)](https://github.com/TeTeHacko/chytra-budka/tags)
+[![license](https://img.shields.io/badge/license-GPL--3.0%20%2F%20CC%20BY--SA%204.0-blue)](#license)
+[![platform](https://img.shields.io/badge/ESP32--S3-ESP--IDF%206.1-e7352c)](firmware/)
 
 A bird/wildlife monitoring box built toward solar autonomy: camera,
 microphone, environmental sensors, WiFi — designed to run from a solar-topped

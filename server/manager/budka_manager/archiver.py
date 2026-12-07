@@ -253,7 +253,10 @@ class Archiver:
                 if dev.latest_photo is not None:
                     continue
                 row = await session.scalar(
-                    select(Photo).where(Photo.device_id == device_id).order_by(Photo.id.desc()).limit(1)
+                    select(Photo)
+                    .where(Photo.device_id == device_id)
+                    .order_by(Photo.id.desc())
+                    .limit(1)
                 )
                 if row is None:
                     continue

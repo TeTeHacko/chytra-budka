@@ -145,7 +145,9 @@ def test_real_decode_output_twdt_in_app_main():
     assert d.frames[2].line == 1536
     assert cd.fingerprint(d)[:3] == ["coredump", "main", "systimer_hal_get_counter_value"]
     # EXCVADDR and the PC are kept on purpose (addresses, #214); nothing else is
-    flat = repr({**d.__dict__, "excvaddr": ""}) + repr([f.__dict__ for f in d.frames]) + cd.summary(d)
+    flat = (
+        repr({**d.__dict__, "excvaddr": ""}) + repr([f.__dict__ for f in d.frames]) + cd.summary(d)
+    )
     assert "0x5ec000" not in flat  # the scrubbed register/argument values never leave
 
 

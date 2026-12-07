@@ -104,10 +104,14 @@ def parse_info(text: str) -> Decoded:
     # The exception PC is always frame 0 (#214): an address is no secret, and a
     # smashed stack leaves gdb with `?? ()` or nothing — "pc 0x4201… 0x4201… <fn+30>".
     pc = re.search(r"^pc\s+(0x[0-9a-f]+)\s+\S+(?:\s+<([\w:~<>]+?)(?:\+\d+)?>)?", text, re.M | re.I)
-    if pc and (not frames or (frames[0].fn == "??" and not _same_addr(frames[0].addr, pc.group(1)))):
+    if pc and (
+        not frames or (frames[0].fn == "??" and not _same_addr(frames[0].addr, pc.group(1)))
+    ):
         frames.insert(0, Frame(fn=pc.group(2) or "??", addr=pc.group(1)))
     va = re.search(r"^excvaddr\s+(0x[0-9a-f]+)", text, re.M | re.I)
-    return Decoded(ok=bool(frames), reason=reason, task=task, frames=frames, excvaddr=va.group(1) if va else "")
+    return Decoded(
+        ok=bool(frames), reason=reason, task=task, frames=frames, excvaddr=va.group(1) if va else ""
+    )
 
 
 def decode(dump: Path, elf: Path, timeout: float = 300, gdb: str = "") -> Decoded:

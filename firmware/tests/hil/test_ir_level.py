@@ -28,8 +28,9 @@ def test_default_is_full_power(mqtt_rec, bench_id):
     """After the autouse factory reset the knob sits at 100 % and its meta says so."""
     st = mqtt_rec.wait_for(f"{bench_id}/state/cfg/ir_level", lambda p: bool(p), timeout=20.0)
     assert st.decode() == "100"
-    meta = json.loads(mqtt_rec.wait_for(f"{bench_id}/meta/cfg/ir_level", lambda p: bool(p),
-                                        timeout=20.0))
+    meta = json.loads(
+        mqtt_rec.wait_for(f"{bench_id}/meta/cfg/ir_level", lambda p: bool(p), timeout=20.0)
+    )
     assert (meta["t"], meta["min"], meta["max"], meta["def"]) == ("int", 1, 100, 100), meta
     assert meta["g"] == "camera" and meta.get("u") == "%", meta
 

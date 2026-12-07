@@ -651,29 +651,29 @@ static void exif_caption_html(const exif_meta_t *m, char *out, size_t cap) {
     if (m->trigger[0] && (size_t)o < cap) {
         char te[40];
         scan_html_escape(m->trigger, te, sizeof(te));
-        o += snprintf(out + o, cap - (size_t)o, " &middot; %.39s", te);
+        o = text_appendf(out, cap, o, " &middot; %.39s", te);
     }
     double vb, soc, rssi;
     if ((size_t)o < cap && exif_json_num(m->user_json, "vbatt", &vb)) {
         if (exif_json_num(m->user_json, "soc", &soc))
-            o += snprintf(out + o, cap - (size_t)o,
+            o = text_appendf(out, cap, o,
                           " &middot; %.2f&nbsp;V (%.0f&nbsp;%%)", vb, soc);
         else
-            o += snprintf(out + o, cap - (size_t)o, " &middot; %.2f&nbsp;V", vb);
+            o = text_appendf(out, cap, o, " &middot; %.2f&nbsp;V", vb);
     } else if ((size_t)o < cap && exif_json_num(m->user_json, "rssi", &rssi)) {
-        o += snprintf(out + o, cap - (size_t)o, " &middot; %.0f&nbsp;dBm", rssi);
+        o = text_appendf(out, cap, o, " &middot; %.0f&nbsp;dBm", rssi);
     }
     /* Ambient temperature · humidity (SHT41) · pressure (BMP388) · camera AGC —
      * all from the UserComment telemetry, each shown only when present. */
     double tC, rh, pa, agc;
     if ((size_t)o < cap && exif_json_num(m->user_json, "temp", &tC))
-        o += snprintf(out + o, cap - (size_t)o, " &middot; %.1f&nbsp;&deg;C", tC);
+        o = text_appendf(out, cap, o, " &middot; %.1f&nbsp;&deg;C", tC);
     if ((size_t)o < cap && exif_json_num(m->user_json, "humidity", &rh))
-        o += snprintf(out + o, cap - (size_t)o, " &middot; %.0f&nbsp;%%", rh);
+        o = text_appendf(out, cap, o, " &middot; %.0f&nbsp;%%", rh);
     if ((size_t)o < cap && exif_json_num(m->user_json, "pressure", &pa))
-        o += snprintf(out + o, cap - (size_t)o, " &middot; %.0f&nbsp;hPa", pa);
+        o = text_appendf(out, cap, o, " &middot; %.0f&nbsp;hPa", pa);
     if ((size_t)o < cap && exif_json_num(m->user_json, "agc", &agc))
-        o += snprintf(out + o, cap - (size_t)o, " &middot; AGC&nbsp;%.0f", agc);
+        o = text_appendf(out, cap, o, " &middot; AGC&nbsp;%.0f", agc);
 }
 
 static esp_err_t root_get(httpd_req_t *req) {
@@ -1038,7 +1038,7 @@ static esp_err_t root_get(httpd_req_t *req) {
             const cb_chan_t *c = &sen->chans[ci];
             float v;
             if (cb_chan_read(sen, ci, &v) && isfinite(v))
-                o += snprintf(vals + o, sizeof(vals) - o, "%s%.*f %s",
+                o = text_appendf(vals, sizeof(vals), o, "%s%.*f %s",
                               o ? " &middot; " : "", c->decimals, v, c->unit);
         }
         if (o == 0)
@@ -2261,25 +2261,26 @@ static esp_err_t photos_get(httpd_req_t *req) {
     char foot[512];
     int fn = snprintf(foot, sizeof(foot), "</table><p>%zu %s", total, tr(STR_PH_COUNT));
     if (total > 0) {
-        fn += snprintf(foot + fn, sizeof(foot) - fn,
+        fn = text_appendf(foot, sizeof(foot), fn,
                        " &mdash; %s %zu&ndash;%zu (page %d / %zu)",
                        tr(STR_PH_SHOWING), start + 1, end, page + 1, total_pages);
     }
-    fn += snprintf(foot + fn, sizeof(foot) - fn, ".</p><p>");
+    fn = text_appendf(foot, sizeof(foot), fn, ".</p><p>");
     if (page > 0) {
-        fn += snprintf(foot + fn, sizeof(foot) - fn,
+        fn = text_appendf(foot, sizeof(foot), fn,
                        "<a href=\"/photos?day=%s&amp;page=%d\">%s</a>",
                        day, page - 1, tr(STR_PH_NEWER));
     }
     if (page > 0 && (size_t)(page + 1) < total_pages) {
-        fn += snprintf(foot + fn, sizeof(foot) - fn, " &middot; ");
+        fn = text_appendf(foot, sizeof(foot), fn, " &middot; ");
     }
     if ((size_t)(page + 1) < total_pages) {
-        fn += snprintf(foot + fn, sizeof(foot) - fn,
+        fn = text_appendf(foot, sizeof(foot), fn,
                        "<a href=\"/photos?day=%s&amp;page=%d\">%s</a>",
                        day, page + 1, tr(STR_PH_OLDER));
     }
-    fn += snprintf(foot + fn, sizeof(foot) - fn, "</p></body></html>");
+    fn = text_appendf(foot, sizeof(foot), fn, "</p></body></html>");
+    if (fn >= (int)sizeof(foot)) fn = (int)sizeof(foot) - 1;   /* truncated (#244) */
     pgbuf_addn(&pb, foot, fn);
     pgbuf_flush(&pb);
     bool sfail = pb.fail;
@@ -3297,7 +3298,7 @@ static esp_err_t debug_pins_get(httpd_req_t *req) {
         char name[PM_SLOT_NAME_MAX];
         pm_slot_name(s, name);
         int g = pm_slot_gpio(s);
-        n += snprintf(body + n, sizeof(body) - n, "%s gpio=%d lvl=%d\n", name, g,
+        n = text_appendf(body, sizeof(body), n, "%s gpio=%d lvl=%d\n", name, g,
                       g >= 0 ? gpio_get_level((gpio_num_t)g) : -1);
     }
     for (int s = PM_NATIVE_SLOTS; s < PM_SLOTS && n < (int)sizeof(body); s++) {
@@ -3305,7 +3306,7 @@ static esp_err_t debug_pins_get(httpd_req_t *req) {
         if (lvl < 0) continue;
         char name[PM_SLOT_NAME_MAX];
         pm_slot_name(s, name);
-        n += snprintf(body + n, sizeof(body) - n, "%s lvl=%d\n", name, lvl);
+        n = text_appendf(body, sizeof(body), n, "%s lvl=%d\n", name, lvl);
     }
     if (n >= (int)sizeof(body)) n = sizeof(body) - 1;
     httpd_resp_set_type(req, "text/plain; charset=utf-8");
@@ -3342,7 +3343,7 @@ static esp_err_t debug_pir_get(httpd_req_t *req) {
     for (int i = 0; i < pir_active_count() && n > 0 && n < (int)sizeof(body); i++) {
         char sn[PM_SLOT_NAME_MAX] = "?";
         if (pir_slot_nth(i) >= 0) pm_slot_name(pir_slot_nth(i), sn);
-        n += snprintf(body + n, sizeof(body) - n,
+        n = text_appendf(body, sizeof(body), n,
                       "pir.%d slot=%s gpio=%d level=%d motion_count=%" PRIu32
                       " last_motion_ms=%" PRIu32 " present=%d\n",
                       pir_channel_nth(i), sn, pm_slot_gpio(pir_slot_nth(i)),
@@ -3490,14 +3491,15 @@ static esp_err_t debug_i2c_quiet_get(httpd_req_t *req) {
             rd += le == ESP_OK;
             cb_delay_ms(5);
         }
-        o += snprintf(body + o, sizeof(body) - o,
+        o = text_appendf(body, sizeof(body), o,
                       "addr 0x%02x @%lu Hz, bus locked: probe %d/20, read reg 0x%02x %d/20 (last 0x%02x%02x, %s)\n",
                       addr, (unsigned long)SCL_HZ[h], pr, reg, rd, rx[0], rx[1], esp_err_to_name(le));
         i2c_xport_close(&x);
     }
     i2c_bus0_unlock();
-    o += snprintf(body + o, sizeof(body) - o, "stale contains_read cleared: %lu\n",
+    o = text_appendf(body, sizeof(body), o, "stale contains_read cleared: %lu\n",
                   (unsigned long)i2c_bus0_stale_reads());
+    if (o >= (int)sizeof(body)) o = (int)sizeof(body) - 1;   /* truncated (#244) */
     httpd_resp_set_type(req, "text/plain");
     return httpd_resp_send(req, body, o);
 }
@@ -3790,8 +3792,9 @@ static esp_err_t debug_uart_servo_post(httpd_req_t *req) {
     char hex_out[513];
     int op = 0;
     for (int i = 0; i < recv && op + 2 < (int)sizeof(hex_out); i++) {
-        op += snprintf(hex_out + op, sizeof(hex_out) - op, "%02x", rx_buf[i]);
+        op = text_appendf(hex_out, sizeof(hex_out), op, "%02x", rx_buf[i]);
     }
+    if (op >= (int)sizeof(hex_out)) op = (int)sizeof(hex_out) - 1;   /* truncated (#244) */
     if (op < (int)sizeof(hex_out) - 1) {
         hex_out[op++] = '\n';
     }
@@ -4513,7 +4516,7 @@ static void pins_warn_pills(unsigned w, char *out, size_t cap) {
     out[0] = 0;
     for (size_t i = 0; i < sizeof(PINS_WARN) / sizeof(PINS_WARN[0]); i++)
         if ((w & PINS_WARN[i].bit) && n < cap)
-            n += snprintf(out + n, cap - n, " <span class=\"pill warn\">%s</span>", PINS_WARN[i].tag);
+            n = text_appendf(out, cap, n, " <span class=\"pill warn\">%s</span>", PINS_WARN[i].tag);
     if (n >= cap) out[cap - 1] = 0;
 }
 
@@ -4822,22 +4825,24 @@ static esp_err_t config_post(httpd_req_t *req) {
     body[got] = 0;
 
     char v[80];
-    /* Action buttons. */
+    /* Action buttons. `body = NULL` before each esp_restart(): it is
+     * noreturn, but a scan without the IDF headers (CodeQL on the public
+     * mirror) sees the free below it as a double free (#244). */
     if (form_field(body, "cmd", v, sizeof(v)) && v[0]) {
         if (strcmp(v, "ota") == 0) {
             ota_trigger_now();
             cfg_reply(req, tr(STR_R_OTA_STARTED), true);
         } else if (strcmp(v, "reboot") == 0) {
             cfg_reply(req, tr(STR_R_REBOOTING), false);
-            free(body); vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
+            free(body); body = NULL; vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
         } else if (strcmp(v, "cfg_reset") == 0) {
             app_config_reset_defaults();
             cfg_reply(req, tr(STR_R_CFG_RESET), false);
-            free(body); vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
+            free(body); body = NULL; vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
         } else if (strcmp(v, "factory_reset") == 0) {
             factory_reset_wipe(BJ_WIPE_WEB);  /* same list as cmd/factory_reset (#98) */
             cfg_reply(req, tr(STR_R_FACTORY), false);
-            free(body); vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
+            free(body); body = NULL; vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
         } else {
             cfg_reply(req, tr(STR_R_UNKNOWN_CMD), true);
         }
@@ -4854,7 +4859,7 @@ static esp_err_t config_post(httpd_req_t *req) {
         if (e == ESP_OK) {
             wifi_store_set_ap_only(false);
             cfg_reply(req, tr(STR_R_WIFI_SAVED), false);
-            free(body); vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
+            free(body); body = NULL; vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
         }
         cfg_reply(req, tr(STR_R_WIFI_BAD), true);
         free(body);
@@ -4869,7 +4874,7 @@ static esp_err_t config_post(httpd_req_t *req) {
         if (e == ESP_OK) {
             wifi_store_set_ap_only(true);
             cfg_reply(req, tr(STR_R_AP_SAVED), false);
-            free(body); vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
+            free(body); body = NULL; vTaskDelay(pdMS_TO_TICKS(400)); esp_restart();
         }
         cfg_reply(req, tr(STR_R_AP_BAD), true);
         free(body);
@@ -5185,15 +5190,15 @@ static esp_err_t ble_json_get(httpd_req_t *req) {
          * the next snprintf into an unbounded write. Guarding keeps `o` from
          * being used once full (truncates cleanly instead of corrupting). */
         if (v->has_uc96 && o < (int)sizeof(buf))
-            o += snprintf(buf + o, sizeof(buf) - o,
+            o = text_appendf(buf, sizeof(buf), o,
                 ",\"v\":%.2f,\"i\":%.3f,\"p\":%.2f,\"wh\":%.2f,\"temp\":%d",
                 v->uc96.voltage_v, v->uc96.current_a, v->uc96.power_w,
                 v->uc96.energy_wh, v->uc96.temperature_c);
         if (v->has_bthome) {
-            if (v->bthome.temp_present     && o < (int)sizeof(buf)) o += snprintf(buf+o, sizeof(buf)-o, ",\"temp\":%.2f", v->bthome.temp_c);
-            if (v->bthome.humidity_present && o < (int)sizeof(buf)) o += snprintf(buf+o, sizeof(buf)-o, ",\"hum\":%.2f", v->bthome.humidity_pct);
-            if (v->bthome.battery_present  && o < (int)sizeof(buf)) o += snprintf(buf+o, sizeof(buf)-o, ",\"bat\":%u", (unsigned)v->bthome.battery_pct);
-            if (v->bthome.voltage_present  && o < (int)sizeof(buf)) o += snprintf(buf+o, sizeof(buf)-o, ",\"volt\":%.3f", v->bthome.voltage_v);
+            if (v->bthome.temp_present     && o < (int)sizeof(buf)) o = text_appendf(buf, sizeof(buf), o, ",\"temp\":%.2f", v->bthome.temp_c);
+            if (v->bthome.humidity_present && o < (int)sizeof(buf)) o = text_appendf(buf, sizeof(buf), o, ",\"hum\":%.2f", v->bthome.humidity_pct);
+            if (v->bthome.battery_present  && o < (int)sizeof(buf)) o = text_appendf(buf, sizeof(buf), o, ",\"bat\":%u", (unsigned)v->bthome.battery_pct);
+            if (v->bthome.voltage_present  && o < (int)sizeof(buf)) o = text_appendf(buf, sizeof(buf), o, ",\"volt\":%.3f", v->bthome.voltage_v);
         }
         if (o < (int)sizeof(buf)) snprintf(buf + o, sizeof(buf) - o, "}");
         httpd_resp_sendstr_chunk(req, buf);

@@ -59,7 +59,9 @@ def prune(
                 current = str(json.loads((app_dir / "version.json").read_text()).get("version", ""))
             except (OSError, ValueError):
                 pass
-            versions = sorted((d.name for d in archive.iterdir() if d.is_dir()), key=version_key, reverse=True)
+            versions = sorted(
+                (d.name for d in archive.iterdir() if d.is_dir()), key=version_key, reverse=True
+            )
             keepers = set(versions[:keep]) | {current} | set(running_versions)
             for v in versions:
                 if v not in keepers:
@@ -109,7 +111,9 @@ async def pins(state: Any) -> tuple[set[str], set[str]]:
         if boot.get("version"):
             versions.add(str(boot["version"]))
     async with session_factory()() as session:
-        rows = await session.scalars(select(CoreDump.sha).where(CoreDump.status.notin_(UNFINISHED_EXCLUDED)))
+        rows = await session.scalars(
+            select(CoreDump.sha).where(CoreDump.status.notin_(UNFINISHED_EXCLUDED))
+        )
         shas.update(r.lower() for r in rows)
     return versions, shas
 

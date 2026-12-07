@@ -81,7 +81,9 @@ def test_failed_alloc_is_retried(http, audio_on):
     _wait_mic(http, 0, timeout=5.0)
     back_after, frames = _wait_mic(http, 1, timeout=RETRY_S + 20.0)
     # Not instantly: the first begin failed, so this is the retry that did it.
-    assert back_after >= RETRY_S - 8.0, f"mic back after {back_after:.1f}s — too early for the retry"
+    assert back_after >= RETRY_S - 8.0, (
+        f"mic back after {back_after:.1f}s — too early for the retry"
+    )
     _wait_frames_grow(http, frames)
 
 

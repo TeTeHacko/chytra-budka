@@ -1,3 +1,4 @@
+#include "text_util.h"
 /* bq25798_dbg.h — #211 ADC investigation tools: cmd/bq_debug parsing, the
  * debug state, the trace ring and the fast-sampler record formats.
  *
@@ -270,13 +271,13 @@ static inline int bq_trace_json(const bq_trace_t *t, unsigned from, unsigned max
     int n = snprintf(out, cap, "{\"from\":%u,\"total\":%u,\"e\":[", from, cnt);
     for (unsigned i = from; i < cnt && i < from + max && n > 0 && (size_t)n < cap; i++) {
         const bq_trace_ent_t *e = &t->e[(first + i) % BQ_TRACE_N];
-        n += snprintf(out + n, cap - (size_t)n, "%s\"%lu %c%02X %u %u ", i > from ? "," : "",
+        n = text_appendf(out, cap, n, "%s\"%lu %c%02X %u %u ", i > from ? "," : "",
                       (unsigned long)e->ms, e->op, e->reg, e->err, e->edges);
         for (unsigned k = 0; k < e->len && n > 0 && (size_t)n < cap; k++)
-            n += snprintf(out + n, cap - (size_t)n, "%02X", e->d[k]);
-        if (n > 0 && (size_t)n < cap) n += snprintf(out + n, cap - (size_t)n, "\"");
+            n = text_appendf(out, cap, n, "%02X", e->d[k]);
+        if (n > 0 && (size_t)n < cap) n = text_appendf(out, cap, n, "\"");
     }
-    if (n > 0 && (size_t)n < cap) n += snprintf(out + n, cap - (size_t)n, "]}");
+    if (n > 0 && (size_t)n < cap) n = text_appendf(out, cap, n, "]}");
     return (n < 0 || (size_t)n >= cap) ? -1 : n;
 }
 
@@ -312,16 +313,16 @@ static inline int bq_sample_json(const bq_sample_t *s, unsigned from, unsigned c
                      (double)(t1 == t1 ? t1 : -99.0f));
     for (unsigned i = 0; i < cnt && n > 0 && (size_t)n < cap; i++) {
         const bq_sample_t *x = &s[i];
-        n += snprintf(out + n, cap - (size_t)n, "%s\"%u %02X ", i ? "," : "", x->t_ms, x->ctl);
+        n = text_appendf(out, cap, n, "%s\"%u %02X ", i ? "," : "", x->t_ms, x->ctl);
         for (int k = 0; k < BQ_SAMPLE_ADC && n > 0 && (size_t)n < cap; k++)
-            n += snprintf(out + n, cap - (size_t)n, "%02X", x->adc[k]);
-        if (n > 0 && (size_t)n < cap) n += snprintf(out + n, cap - (size_t)n, " ");
+            n = text_appendf(out, cap, n, "%02X", x->adc[k]);
+        if (n > 0 && (size_t)n < cap) n = text_appendf(out, cap, n, " ");
         for (int k = 0; k < 7 && n > 0 && (size_t)n < cap; k++)
-            n += snprintf(out + n, cap - (size_t)n, "%02X", x->st[k]);
+            n = text_appendf(out, cap, n, "%02X", x->st[k]);
         if (n > 0 && (size_t)n < cap)
-            n += snprintf(out + n, cap - (size_t)n, " %u %u\"", x->edges, x->err);
+            n = text_appendf(out, cap, n, " %u %u\"", x->edges, x->err);
     }
-    if (n > 0 && (size_t)n < cap) n += snprintf(out + n, cap - (size_t)n, "]}");
+    if (n > 0 && (size_t)n < cap) n = text_appendf(out, cap, n, "]}");
     return (n < 0 || (size_t)n >= cap) ? -1 : n;
 }
 

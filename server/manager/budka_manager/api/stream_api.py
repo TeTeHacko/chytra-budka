@@ -47,8 +47,9 @@ async def ingest(device_id: str, request: Request) -> Response:
         board = ""
     if board != device_id:
         log.warning("ingest: %s tried to push as %s", who, device_id)
-        return JSONResponse({"detail": f"cert CN {who!r} may not push as {device_id!r}"},
-                            status_code=403)
+        return JSONResponse(
+            {"detail": f"cert CN {who!r} may not push as {device_id!r}"}, status_code=403
+        )
     hub = request.app.state.stream
     try:
         frames = await hub.ingest(device_id, request.stream())

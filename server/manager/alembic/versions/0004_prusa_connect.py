@@ -20,7 +20,9 @@ depends_on = None
 def upgrade() -> None:
     with op.batch_alter_table("devices") as b:
         b.add_column(sa.Column("prusa_enabled", sa.Boolean(), nullable=False, server_default="0"))
-        b.add_column(sa.Column("prusa_interval_s", sa.Integer(), nullable=False, server_default="30"))
+        b.add_column(
+            sa.Column("prusa_interval_s", sa.Integer(), nullable=False, server_default="30")
+        )
 
 
 def downgrade() -> None:

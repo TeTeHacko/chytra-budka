@@ -705,9 +705,13 @@ def main():
         '\t\t(date "2026-10-30")\n\t\t(rev "g1-draft")\n\t)\n'
     )
     footer = '\t(sheet_instances\n\t\t(path "/" (page "1"))\n\t)\n\t(embedded_fonts no)\n)\n'
+    text = header + build_lib_symbols(parts)
+    text += "\n".join(build_instance(p) for p in parts) + "\n" + footer
+    # Symbols copied from libraries can carry whitespace-only lines; strip trailing
+    # whitespace so the output passes pre-commit after every regeneration (#243).
+    text = "\n".join(line.rstrip() for line in text.split("\n"))
     with open(OUT_FILE, "w") as f:
-        f.write(header + build_lib_symbols(parts))
-        f.write("\n".join(build_instance(p) for p in parts) + "\n" + footer)
+        f.write(text)
     print(f"✓ {OUT_FILE} — {len(parts)} symbols")
 
 

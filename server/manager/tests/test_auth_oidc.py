@@ -143,7 +143,9 @@ async def test_login_state_carries_the_route_back(monkeypatch) -> None:
     o = _oidc(())
     o.settings.oidc_scopes = "openid"  # type: ignore[attr-defined]
     o._meta["authorization_endpoint"] = "https://auth.example.com/auth"
-    _, cookie = await o.authorize_url("https://cb.example.com/auth/oidc/callback", "/device/cb-0a1b2c")
+    _, cookie = await o.authorize_url(
+        "https://cb.example.com/auth/oidc/callback", "/device/cb-0a1b2c"
+    )
     assert o.read_state_cookie(cookie)["next"] == "/device/cb-0a1b2c"
     _, cookie = await o.authorize_url("https://cb.example.com/auth/oidc/callback", "/a?evil=1")
     assert o.read_state_cookie(cookie)["next"] == ""

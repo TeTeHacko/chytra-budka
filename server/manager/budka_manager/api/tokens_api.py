@@ -78,7 +78,10 @@ async def list_tokens(request: Request, session: AsyncSession = Depends(get_sess
         "enabled": st.tokens_enabled,
         "max_days": st.api_token_max_days,
         "default_days": st.api_token_default_days,
-        "tokens": [{**_row(t), "mine": ident is not None and (t.owner_iss, t.owner_sub) == ident} for t in rows],
+        "tokens": [
+            {**_row(t), "mine": ident is not None and (t.owner_iss, t.owner_sub) == ident}
+            for t in rows
+        ],
     }
 
 

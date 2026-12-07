@@ -74,28 +74,54 @@ CFG_META = {
 # firmware publishes them (no "def" on wiring knobs, "w": true), so the
 # manager's description + reset-to-default can be tried here.
 CFG_META_EXTRA = {
-    "power_profile": {"t": "select", "opt": ["auto", "max", "active", "eco", "sentinel", "hibernate"],
-                      "def": "auto",
-                      "dcs": "Jak moc budka pracuje; auto volí podle baterie.",
-                      "den": "How hard the box works; auto picks by battery."},
-    "cam_quality": {"t": "int", "min": 4, "max": 32, "step": 1, "def": 12,
-                    "dcs": "JPEG kvalita fotek: menší číslo = lepší a větší soubor.",
-                    "den": "Photo JPEG quality: lower = better and bigger."},
-    "ir_level": {"t": "int", "min": 1, "max": 100, "step": 1, "u": "%", "def": 100,
-                 "dcs": "Síla IR přisvícení při focení v procentech. 100 = plný výkon (jako dřív), "
-                        "méně = slabší světlo, menší odběr a méně přepálené blízké věci.",
-                 "den": "IR fill strength for photos, in percent. 100 = full power (as before); "
-                        "lower = dimmer light, less current and fewer blown-out close objects."},
-    "vad_enabled": {"t": "bool", "def": True,
-                    "dcs": "Detekce zvuku spouští záznam a fotku.",
-                    "den": "Sound detection starts a recording and a photo."},
-    "oled_enabled": {"t": "bool", "def": True,
-                     "dcs": "Displej zapnutý.", "den": "Display on."},
-    "pwr1_mode": {"t": "select", "opt": ["on", "awake", "lowbat", "demand", "off"], "def": "demand",
-                  "dcs": "Kdy je napájecí větev zapnutá; demand = jen když ji něco potřebuje.",
-                  "den": "When the rail is on; demand = only while something needs it."},
-    "pin_d4": {"t": "text", "w": True,
-               "dcs": "Funkce pinu. Po restartu.", "den": "The pin's function. After a reboot."},
+    "power_profile": {
+        "t": "select",
+        "opt": ["auto", "max", "active", "eco", "sentinel", "hibernate"],
+        "def": "auto",
+        "dcs": "Jak moc budka pracuje; auto volí podle baterie.",
+        "den": "How hard the box works; auto picks by battery.",
+    },
+    "cam_quality": {
+        "t": "int",
+        "min": 4,
+        "max": 32,
+        "step": 1,
+        "def": 12,
+        "dcs": "JPEG kvalita fotek: menší číslo = lepší a větší soubor.",
+        "den": "Photo JPEG quality: lower = better and bigger.",
+    },
+    "ir_level": {
+        "t": "int",
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "u": "%",
+        "def": 100,
+        "dcs": "Síla IR přisvícení při focení v procentech. 100 = plný výkon (jako dřív), "
+        "méně = slabší světlo, menší odběr a méně přepálené blízké věci.",
+        "den": "IR fill strength for photos, in percent. 100 = full power (as before); "
+        "lower = dimmer light, less current and fewer blown-out close objects.",
+    },
+    "vad_enabled": {
+        "t": "bool",
+        "def": True,
+        "dcs": "Detekce zvuku spouští záznam a fotku.",
+        "den": "Sound detection starts a recording and a photo.",
+    },
+    "oled_enabled": {"t": "bool", "def": True, "dcs": "Displej zapnutý.", "den": "Display on."},
+    "pwr1_mode": {
+        "t": "select",
+        "opt": ["on", "awake", "lowbat", "demand", "off"],
+        "def": "demand",
+        "dcs": "Kdy je napájecí větev zapnutá; demand = jen když ji něco potřebuje.",
+        "den": "When the rail is on; demand = only while something needs it.",
+    },
+    "pin_d4": {
+        "t": "text",
+        "w": True,
+        "dcs": "Funkce pinu. Po restartu.",
+        "den": "The pin's function. After a reboot.",
+    },
 }
 
 PWR_MODES = ["on", "awake", "lowbat", "demand", "off"]
@@ -109,7 +135,9 @@ def power_state() -> bytes:
     if r["ovr"] != "none":
         r["on"] = r["ovr"] == "on"
     else:
-        r["on"] = r["mode"] in ("on", "awake", "lowbat") or (r["mode"] == "demand" and r["refs"] > 0)
+        r["on"] = r["mode"] in ("on", "awake", "lowbat") or (
+            r["mode"] == "demand" and r["refs"] > 0
+        )
     r["lvl"] = 1 if r["on"] else 0
     return json.dumps({"rails": [r]}).encode()
 
@@ -557,8 +585,9 @@ async def main() -> None:
         for order, (key, (grp, cs, en)) in enumerate(CFG_META.items()):
             await client.publish(
                 f"{dev}/meta/cfg/{key}",
-                json.dumps({"g": grp, "o": order, "cs": cs, "en": en,
-                            **CFG_META_EXTRA.get(key, {})}),
+                json.dumps(
+                    {"g": grp, "o": order, "cs": cs, "en": en, **CFG_META_EXTRA.get(key, {})}
+                ),
                 1,
                 True,
             )

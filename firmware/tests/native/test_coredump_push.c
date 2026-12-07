@@ -43,10 +43,10 @@ int main(void) {
     assert(cdp_send_all(fake_send, &z, buf, 0, clock_fn, 1, &sent) == CDP_SENT_ALL && z.calls == 0);
     /* the request head: Content-Length, no chunked, CB-Sig lines verbatim */
     char hd[512];
-    int hn = cdp_head(hd, sizeof(hd), "cb.example.com", "/ingest/cb-ex01/coredump",
+    int hn = cdp_head(hd, sizeof(hd), "cb.example.com", "/ingest/cb-0a1b2c/coredump",
                       "Authorization: CB-Sig x\r\n", "eed67783c", "1a2b3c4d", 13440);
     assert(hn > 0 && (size_t)hn == strlen(hd));
-    assert(strncmp(hd, "POST /ingest/cb-ex01/coredump HTTP/1.1\r\nHost: cb.example.com\r\n", 59) == 0);
+    assert(strncmp(hd, "POST /ingest/cb-0a1b2c/coredump HTTP/1.1\r\nHost: cb.example.com\r\n", 59) == 0);
     assert(strstr(hd, "Authorization: CB-Sig x\r\nX-Coredump-Sha: eed67783c\r\n"));
     assert(strstr(hd, "X-Coredump-Crc: 1a2b3c4d\r\n") && strstr(hd, "Content-Length: 13440\r\n"));
     assert(!strstr(hd, "chunked") && strcmp(hd + hn - 4, "\r\n\r\n") == 0);
@@ -63,7 +63,7 @@ int main(void) {
     memcpy(auth + 3598, "\r\n", 3);
     size_t cap = cdp_head_cap(auth);
     assert(cap <= sizeof(big));
-    hn = cdp_head(big, cap, "cb.example.com", "/ingest/cb-ex01/coredump", auth, "eed67783c",
+    hn = cdp_head(big, cap, "cb.example.com", "/ingest/cb-0a1b2c/coredump", auth, "eed67783c",
                   "1a2b3c4d", 41536);
     assert(hn > 0 && strstr(big, "Content-Length: 41536\r\n"));
     assert(cdp_head(big, 640, "cb.example.com", "/p", auth, "eed67783c", "1a2b3c4d", 1) == -1);

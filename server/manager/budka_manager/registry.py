@@ -54,7 +54,9 @@ class DeviceState:
     ble_result: dict[str, Any] | None = None  # state/ble — last save/forget result
     security: dict[str, Any] | None = None  # state/security posture flags
     auth_result: dict[str, Any] | None = None  # state/auth — last cmd/auth result
-    lock: dict[str, Any] | None = None  # state/lock: a session holds the board's bench lock (HIL, flash)
+    lock: dict[str, Any] | None = (
+        None  # state/lock: a session holds the board's bench lock (HIL, flash)
+    )
     pins: dict[str, Any] | None = None  # state/pins — the boot-time pin map (#84, #125)
     meters: dict[str, dict[str, tuple[str, float]]] = field(default_factory=dict)
     # Knob metadata the board publishes (#77/#78): ordered groups and, per
@@ -200,10 +202,11 @@ class Registry:
             entity.value = dev.unclaimed[entity.state_topic]
         prefix = f"{device_id}/state/"
         if entity.state_topic and entity.state_topic.startswith(prefix):
-            dev.scalars.pop(entity.state_topic[len(prefix):], None)
+            dev.scalars.pop(entity.state_topic[len(prefix) :], None)
         if entity.json_attributes_topic in dev.unclaimed and entity.attributes is None:
             entity.attributes = _json_or_none(
-                dev.unclaimed[entity.json_attributes_topic].encode("utf-8"))
+                dev.unclaimed[entity.json_attributes_topic].encode("utf-8")
+            )
 
     def on_live(self, device_id: str) -> None:
         """A message the board sent just now (not a retained replay)."""

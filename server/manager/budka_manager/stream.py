@@ -34,7 +34,9 @@ MAX_FRAME = 512 * 1024  # UXGA JPEG at q≈10 is ~300 kB
 MAX_HEADER = 1024
 TTL_S = 60
 GRACE_S = 10.0
-MAX_VIEW_S = 20 * 60  # one viewer session ends after this; a forgotten tab must not keep the board pushing (#201)
+MAX_VIEW_S = (
+    20 * 60
+)  # one viewer session ends after this; a forgotten tab must not keep the board pushing (#201)
 
 
 class MjpegError(Exception):

@@ -146,6 +146,10 @@ async def oidc_callback(request: Request, code: str = "", state: str = "") -> Re
     response = RedirectResponse(f"/#{route}" if route else "/", status_code=302)
     response.delete_cookie(STATE_COOKIE, path="/auth")
     set_session_cookie(
-        response, get_settings(), str(user), getattr(user, "issuer", ""), getattr(user, "oidc_sub", "")
+        response,
+        get_settings(),
+        str(user),
+        getattr(user, "issuer", ""),
+        getattr(user, "oidc_sub", ""),
     )
     return response

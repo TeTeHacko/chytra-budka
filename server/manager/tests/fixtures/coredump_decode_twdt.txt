@@ -96,7 +96,7 @@ a15            0x2                 2
 #4  0x4218c9ed in vPortTaskWrapper (pxCode=0x5ec00018 <main_task>, pvParameters=0x5ec00019) at /COMPONENT_FREERTOS_DIR/FreeRTOS-Kernel/portable/xtensa/port.c:147
 
 ======================== THREADS INFO =========================
-  Id   Target Id          Frame 
+  Id   Target Id          Frame
 * 1    process 1070306436 0x4037d97e in systimer_hal_get_counter_value (hal=0x5ec0001a <systimer_hal>, counter_id=7) at /COMPONENT_ESP_HAL_SYSTIMER_DIR/systimer_hal.c:49
   2    process 1070308088 0x4037df0e in esp_cpu_wait_for_intr () at /COMPONENT_ESP_HW_SUPPORT_DIR/cpu.c:64
   3    process 1070309740 0x4037df0e in esp_cpu_wait_for_intr () at /COMPONENT_ESP_HW_SUPPORT_DIR/cpu.c:64
@@ -351,59 +351,59 @@ Name   Address   Size   Attrs
 .flash.rodata 0x3c190120 0x9d6c0 RW A
 .eh_frame 0x3c22d7e0 0x1d84 R  A
 .flash.tdata 0x3c22f564 0x34 RW A
-.iram0.data 0x4038ae00 0x0 RW  
-.iram0.bss 0x4038ae00 0x0 RW  
-.dram0.heap_start 0x3fcb4ad0 0x0 RW  
-.coredump.tasks.data 0x3fcb9484 0x6c RW 
-.coredump.tasks.data 0x3fcb9090 0x3e0 RW 
-.coredump.tasks.data 0x3fcb9af8 0x6c RW 
-.coredump.tasks.data 0x3fcb9800 0x2f0 RW 
-.coredump.tasks.data 0x3fcba16c 0x6c RW 
-.coredump.tasks.data 0x3fcb9e70 0x2f0 RW 
-.coredump.tasks.data 0x3fce728c 0x6c RW 
-.coredump.tasks.data 0x3fce6f70 0x310 RW 
-.coredump.tasks.data 0x3fceeda0 0x6c RW 
-.coredump.tasks.data 0x3fceeae0 0x2b0 RW 
-.coredump.tasks.data 0x3fce38ec 0x6c RW 
-.coredump.tasks.data 0x3fce3590 0x350 RW 
-.coredump.tasks.data 0x3fcbb5b8 0x6c RW 
-.coredump.tasks.data 0x3fcc2c10 0x2b0 RW 
-.coredump.tasks.data 0x3fcc898c 0x6c RW 
-.coredump.tasks.data 0x3fcc8650 0x330 RW 
-.coredump.tasks.data 0x3fcbb838 0x6c RW 
-.coredump.tasks.data 0x3fcc53e0 0x2f0 RW 
-.coredump.tasks.data 0x3fce5974 0x6c RW 
-.coredump.tasks.data 0x3fce55a0 0x3c0 RW 
-.coredump.tasks.data 0x3fcbb534 0x6c RW 
-.coredump.tasks.data 0x3fcc2120 0x3a0 RW 
-.coredump.tasks.data 0x3fcd367c 0x6c RW 
-.coredump.tasks.data 0x3fcd6410 0x560 RW 
-.coredump.tasks.data 0x3fcbb6d4 0x6c RW 
-.coredump.tasks.data 0x3fcc38b0 0x410 RW 
-.coredump.tasks.data 0x3fce8300 0x6c RW 
-.coredump.tasks.data 0x3fce8070 0x280 RW 
-.coredump.tasks.data 0x3fcd393c 0x6c RW 
-.coredump.tasks.data 0x3fcda300 0x280 RW 
-.coredump.tasks.data 0x3fcba9e0 0x6c RW 
-.coredump.tasks.data 0x3fcba730 0x2a0 RW 
-.coredump.tasks.data 0x3fce0330 0x6c RW 
-.coredump.tasks.data 0x3fce1e90 0x500 RW 
-.coredump.tasks.data 0x3fcbb7c8 0x6c RW 
-.coredump.tasks.data 0x3fcc43c0 0x300 RW 
-.coredump.tasks.data 0x3fcb5940 0x6c RW 
-.coredump.tasks.data 0x3fcb5650 0x2e0 RW 
-.coredump.tasks.data 0x3fcc9ec4 0x6c RW 
-.coredump.tasks.data 0x3fcc9b70 0x340 RW 
-.coredump.tasks.data 0x3fcdcaf4 0x6c RW 
-.coredump.tasks.data 0x3fcdf660 0x500 RW 
-.coredump.tasks.data 0x3fcb60b4 0x6c RW 
-.coredump.tasks.data 0x3fcb5dc0 0x2e0 RW 
-.coredump.tasks.data 0x3fcbb438 0x6c RW 
-.coredump.tasks.data 0x3fcc0990 0x320 RW 
-.coredump.tasks.data 0x3fccc930 0x6c RW 
-.coredump.tasks.data 0x3fccc600 0x320 RW 
-.coredump.tasks.data 0x3fcb72b0 0x6c RW 
-.coredump.tasks.data 0x3fcb6fc0 0x2e0 RW 
+.iram0.data 0x4038ae00 0x0 RW
+.iram0.bss 0x4038ae00 0x0 RW
+.dram0.heap_start 0x3fcb4ad0 0x0 RW
+.coredump.tasks.data 0x3fcb9484 0x6c RW
+.coredump.tasks.data 0x3fcb9090 0x3e0 RW
+.coredump.tasks.data 0x3fcb9af8 0x6c RW
+.coredump.tasks.data 0x3fcb9800 0x2f0 RW
+.coredump.tasks.data 0x3fcba16c 0x6c RW
+.coredump.tasks.data 0x3fcb9e70 0x2f0 RW
+.coredump.tasks.data 0x3fce728c 0x6c RW
+.coredump.tasks.data 0x3fce6f70 0x310 RW
+.coredump.tasks.data 0x3fceeda0 0x6c RW
+.coredump.tasks.data 0x3fceeae0 0x2b0 RW
+.coredump.tasks.data 0x3fce38ec 0x6c RW
+.coredump.tasks.data 0x3fce3590 0x350 RW
+.coredump.tasks.data 0x3fcbb5b8 0x6c RW
+.coredump.tasks.data 0x3fcc2c10 0x2b0 RW
+.coredump.tasks.data 0x3fcc898c 0x6c RW
+.coredump.tasks.data 0x3fcc8650 0x330 RW
+.coredump.tasks.data 0x3fcbb838 0x6c RW
+.coredump.tasks.data 0x3fcc53e0 0x2f0 RW
+.coredump.tasks.data 0x3fce5974 0x6c RW
+.coredump.tasks.data 0x3fce55a0 0x3c0 RW
+.coredump.tasks.data 0x3fcbb534 0x6c RW
+.coredump.tasks.data 0x3fcc2120 0x3a0 RW
+.coredump.tasks.data 0x3fcd367c 0x6c RW
+.coredump.tasks.data 0x3fcd6410 0x560 RW
+.coredump.tasks.data 0x3fcbb6d4 0x6c RW
+.coredump.tasks.data 0x3fcc38b0 0x410 RW
+.coredump.tasks.data 0x3fce8300 0x6c RW
+.coredump.tasks.data 0x3fce8070 0x280 RW
+.coredump.tasks.data 0x3fcd393c 0x6c RW
+.coredump.tasks.data 0x3fcda300 0x280 RW
+.coredump.tasks.data 0x3fcba9e0 0x6c RW
+.coredump.tasks.data 0x3fcba730 0x2a0 RW
+.coredump.tasks.data 0x3fce0330 0x6c RW
+.coredump.tasks.data 0x3fce1e90 0x500 RW
+.coredump.tasks.data 0x3fcbb7c8 0x6c RW
+.coredump.tasks.data 0x3fcc43c0 0x300 RW
+.coredump.tasks.data 0x3fcb5940 0x6c RW
+.coredump.tasks.data 0x3fcb5650 0x2e0 RW
+.coredump.tasks.data 0x3fcc9ec4 0x6c RW
+.coredump.tasks.data 0x3fcc9b70 0x340 RW
+.coredump.tasks.data 0x3fcdcaf4 0x6c RW
+.coredump.tasks.data 0x3fcdf660 0x500 RW
+.coredump.tasks.data 0x3fcb60b4 0x6c RW
+.coredump.tasks.data 0x3fcb5dc0 0x2e0 RW
+.coredump.tasks.data 0x3fcbb438 0x6c RW
+.coredump.tasks.data 0x3fcc0990 0x320 RW
+.coredump.tasks.data 0x3fccc930 0x6c RW
+.coredump.tasks.data 0x3fccc600 0x320 RW
+.coredump.tasks.data 0x3fcb72b0 0x6c RW
+.coredump.tasks.data 0x3fcb6fc0 0x2e0 RW
 
 ===================== ESP32 CORE DUMP END =====================
 ===============================================================

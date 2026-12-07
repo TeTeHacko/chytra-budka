@@ -27,7 +27,7 @@ def _metas(mqtt_rec, bench_id: str) -> dict[str, dict]:
         with mqtt_rec._lock:
             for t, payload, _ in mqtt_rec._messages:
                 if t.startswith(prefix) and payload:
-                    seen[t[len(prefix):]] = payload
+                    seen[t[len(prefix) :]] = payload
         if len(seen) != last:
             last, stable_since = len(seen), time.time()
         elif time.time() - stable_since > 3:
@@ -75,8 +75,15 @@ def test_every_meta_has_def_and_description(mqtt_rec, bench_id):
 
 
 @pytest.mark.state_change
-@pytest.mark.parametrize("key,other", [("ir_agc_thresh", "20"), ("vad_thr_dbfs", "-30.00"),
-                                       ("sd_autoprune", "OFF"), ("power_profile", "eco")])
+@pytest.mark.parametrize(
+    "key,other",
+    [
+        ("ir_agc_thresh", "20"),
+        ("vad_thr_dbfs", "-30.00"),
+        ("sd_autoprune", "OFF"),
+        ("power_profile", "eco"),
+    ],
+)
 def test_reset_by_sending_def(mqtt_rec, bench_id, cfg, key, other):
     """What the manager's reset button does: write def back; the echo is def."""
     m = _metas(mqtt_rec, bench_id).get(key)

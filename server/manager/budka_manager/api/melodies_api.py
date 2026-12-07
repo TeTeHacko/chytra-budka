@@ -39,7 +39,9 @@ def _out(m: Melody) -> dict:
 def _clean(notes: str) -> str:
     s = notes.replace(" ", "")
     if not valid_notes(s):
-        raise HTTPException(422, "notes must be Hz:ms,… (≤ 40 notes, 0..12000 Hz, 10..5000 ms, ≤ 30 s)")
+        raise HTTPException(
+            422, "notes must be Hz:ms,… (≤ 40 notes, 0..12000 Hz, 10..5000 ms, ≤ 30 s)"
+        )
     return s
 
 

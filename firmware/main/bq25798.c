@@ -22,6 +22,7 @@
 #include "log_throttle.h"
 #include "mqtt.h"
 #include "pins.h"
+#include "text_util.h"
 
 extern void mqtt_pub(const char *topic, const char *value);   /* mqtt.c, not retained */
 
@@ -597,11 +598,11 @@ int bq25798_regs_json(char *out, size_t cap) {
         return snprintf(out, cap, "{\"err\":\"%s\"}", esp_err_to_name(e));
     int n = snprintf(out, cap, "{\"map\":\"");
     for (size_t i = 0; i < sizeof(map) && n > 0 && (size_t)n + 3 < cap; i++)
-        n += snprintf(out + n, cap - (size_t)n, "%02X", map[i]);
+        n = text_appendf(out, cap, n, "%02X", map[i]);
     if (n > 0 && (size_t)n < cap)
-        n += snprintf(out + n, cap - (size_t)n, "\",\"adc_single\":\"");
+        n = text_appendf(out, cap, n, "\",\"adc_single\":\"");
     for (size_t i = 0; i < sizeof(adc) && n > 0 && (size_t)n + 3 < cap; i++)
-        n += snprintf(out + n, cap - (size_t)n, "%02X", adc[i]);
+        n = text_appendf(out, cap, n, "%02X", adc[i]);
     /* hw's A/B test: what happened since the last dump. Consumed here. */
     xSemaphoreTake(s_lock, portMAX_DELAY);
     uint8_t fa[6];
@@ -613,13 +614,13 @@ int bq25798_regs_json(char *out, size_t cap) {
     char errs[BQ_DIAG_ERRS * 12 + 1];
     errs[0] = '\0';
     for (int i = 0, o = 0; i < s_diag.bad_nerr && i < BQ_DIAG_ERRS; i++)
-        o += snprintf(errs + o, sizeof(errs) - (size_t)o, "%s%c%02X=%04X", i ? "," : "",
+        o = text_appendf(errs, sizeof(errs), o, "%s%c%02X=%04X", i ? "," : "",
                       s_diag.bad_err[i].op, s_diag.bad_err[i].reg, s_diag.bad_err[i].err);
     uint32_t wr = s_wr_total, wsg = s_wr_since_good, bwsg = s_diag.bad_wr_since_good;
     unsigned bops = s_diag.bad_ops;
     xSemaphoreGive(s_lock);
     if (n > 0 && (size_t)n < cap)
-        n += snprintf(out + n, cap - (size_t)n,
+        n = text_appendf(out, cap, n,
                       "\",\"flags_acc\":\"%02X%02X%02X%02X%02X%02X\",\"ints\":%lu,"
                       "\"vindpm_rw\":%lu,\"good\":%lu,\"bad\":%lu,\"wr\":%lu,"
                       "\"wr_since_good\":%lu,\"bad_wr_since_good\":%lu,\"bad_ops\":%u,"

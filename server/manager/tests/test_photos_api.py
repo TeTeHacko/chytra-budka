@@ -140,4 +140,8 @@ def test_row_carries_the_board_caption_when_it_sent_one():
     mk = lambda m: type("P", (), {"meta_json": m})()  # noqa: E731
     cap = "2026-11-08 22:41:25 · pir · -47 dBm · 997 hPa · AGC 32"
     assert _cap(mk(json.dumps({"cap": cap}))) == cap
-    assert _cap(mk("{}")) is None and _cap(mk("not json")) is None and _cap(mk(json.dumps({"cap": 5}))) is None
+    assert (
+        _cap(mk("{}")) is None
+        and _cap(mk("not json")) is None
+        and _cap(mk(json.dumps({"cap": 5}))) is None
+    )

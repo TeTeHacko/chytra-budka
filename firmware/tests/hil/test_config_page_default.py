@@ -15,7 +15,6 @@ import time
 
 import httpx
 import pytest
-
 from conftest import _set_web_login_verified
 from test_cfg_meta_def import _metas, _wire
 
@@ -29,7 +28,11 @@ def http(https, bench_id, mqtt_creds):
     if not _set_web_login_verified(bench_id, mqtt_creds, {"user": user, "pass": pw}):
         pytest.skip("the bench did not confirm the web login (cmd/auth)")
     client = httpx.Client(
-        base_url=str(https.base_url), verify=False, auth=(user, pw), timeout=12.0, follow_redirects=True
+        base_url=str(https.base_url),
+        verify=False,
+        auth=(user, pw),
+        timeout=12.0,
+        follow_redirects=True,
     )
     try:
         yield client
@@ -40,7 +43,8 @@ def http(https, bench_id, mqtt_creds):
 
 def _button(body: str, key: str) -> re.Match | None:
     return re.search(
-        rf'<button form=kr name=reset value="{re.escape(key)}" title="[^"]*: ([^"]*)" aria-label="[^"]+"( disabled)?>', body
+        rf'<button form=kr name=reset value="{re.escape(key)}" title="[^"]*: ([^"]*)" aria-label="[^"]+"( disabled)?>',
+        body,
     )
 
 
@@ -70,7 +74,6 @@ def test_default_buttons_are_not_in_the_settings_form(http):
     assert all(" form=kr " in b for b in buttons), "a Default button is bound to the settings form"
 
 
-
 @pytest.mark.state_change
 def test_enter_in_the_settings_form_saves_the_typed_value(http, mqtt_rec, bench_id, cfg):
     """A plain settings POST (what Enter sends: no `reset`) keeps the value."""
@@ -83,8 +86,12 @@ def test_enter_in_the_settings_form_saves_the_typed_value(http, mqtt_rec, bench_
         t0 = time.time()
         assert http.post("/config", data={"cam_quality": typed}, timeout=15.0).status_code == 200
         # the board's own echo, not a value this test set itself
-        mqtt_rec.wait_for(f"{bench_id}/state/cfg/cam_quality", lambda p: p.decode() == typed,
-                          timeout=10.0, since=t0)
+        mqtt_rec.wait_for(
+            f"{bench_id}/state/cfg/cam_quality",
+            lambda p: p.decode() == typed,
+            timeout=10.0,
+            since=t0,
+        )
     finally:
         cfg("cam_quality", want)
 
@@ -108,8 +115,9 @@ def test_reset_button_resets_only_its_knob(http, mqtt_rec, bench_id, cfg):
         t0 = time.time()
         r = http.post("/config", data={"reset": key, other_key: "9"}, timeout=15.0)
         assert r.status_code == 200
-        mqtt_rec.wait_for(f"{bench_id}/state/cfg/{key}", lambda p: p.decode() == want,
-                          timeout=10.0, since=t0)
+        mqtt_rec.wait_for(
+            f"{bench_id}/state/cfg/{key}", lambda p: p.decode() == want, timeout=10.0, since=t0
+        )
         body = http.get("/config", timeout=15.0).text
         b = _button(body, key)
         assert b and b.group(2), "Default must be disabled once the value is the default"
@@ -122,7 +130,6 @@ def test_reset_button_resets_only_its_knob(http, mqtt_rec, bench_id, cfg):
     finally:
         cfg(key, want)
         cfg(other_key, other_want)
-
 
 
 @pytest.mark.state_change

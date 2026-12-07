@@ -1,5 +1,8 @@
 ---
-name: ci
+# Everything in .pre-commit-config.yaml that has no badge of its own
+# (whitespace, end of file, YAML/TOML, executable bits, yamllint). ruff and
+# the shell hooks run in ruff.yml and shell.yml.
+name: lint
 
 on:
   push:
@@ -7,9 +10,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Read-only token: these jobs only check out and run checks.
+permissions:
+  contents: read
+
 jobs:
-  pre-commit:
-    name: pre-commit
+  lint:
+    name: pre-commit (rest)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -19,36 +26,7 @@ jobs:
           python-version: "3.15"
 
       - uses: pre-commit/action@v3.0.1
+        env:
+          SKIP: ruff-check,ruff-format,shellcheck,shfmt
         with:
           extra_args: --all-files --show-diff-on-failure
-
-  native-tests:
-    name: native unit tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: install build deps
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++ make libflac-dev pkg-config
-
-      - name: run native test suites
-        working-directory: firmware/tests/native
-        run: make test
-
-  manager-tests:
-    name: manager unit tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.15"
-
-      - name: install manager test dependencies
-        working-directory: server/manager
-        run: python -m pip install ".[test]"
-
-      - name: run manager tests
-        working-directory: server/manager
-        run: python -m pytest -q tests

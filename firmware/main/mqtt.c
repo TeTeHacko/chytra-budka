@@ -83,6 +83,7 @@
 #include "nvs_boot.h"
 #include "tls_enroll.h"
 #include "esp_crt_bundle.h"
+#include "text_util.h"
 
 static const char *TAG = "mqtt";
 
@@ -1871,20 +1872,20 @@ void mqtt_publish_photo_event(const uint8_t *jpeg_buf, size_t jpeg_len, const ch
         localtime_r(&ev_now, &tmv);
         cn += (int)strftime(cap + cn, sizeof(cap) - (size_t)cn, "%Y-%m-%d %H:%M:%S", &tmv);
     }
-    cn += snprintf(cap + cn, sizeof(cap) - (size_t)cn, "%s%s",
+    cn = text_appendf(cap, sizeof(cap), cn, "%s%s",
                    cn ? " · " : "", trigger ? trigger : "unknown");
     if (have_bat && isfinite(vbatt))
-        cn += snprintf(cap + cn, sizeof(cap) - (size_t)cn,
+        cn = text_appendf(cap, sizeof(cap), cn,
                        " · %.2f V (%.0f %%)", (double)vbatt, (double)soc);
     else
-        cn += snprintf(cap + cn, sizeof(cap) - (size_t)cn, " · %d dBm", ev_rssi);
+        cn = text_appendf(cap, sizeof(cap), cn, " · %d dBm", ev_rssi);
     if (have_t && isfinite(air_t))
-        cn += snprintf(cap + cn, sizeof(cap) - (size_t)cn, " · %.1f °C", (double)air_t);
+        cn = text_appendf(cap, sizeof(cap), cn, " · %.1f °C", (double)air_t);
     if (have_rh && isfinite(air_rh))
-        cn += snprintf(cap + cn, sizeof(cap) - (size_t)cn, " · %.0f %%", (double)air_rh);
+        cn = text_appendf(cap, sizeof(cap), cn, " · %.0f %%", (double)air_rh);
     if (have_p && isfinite(press))
-        cn += snprintf(cap + cn, sizeof(cap) - (size_t)cn, " · %.0f hPa", (double)press);
-    cn += snprintf(cap + cn, sizeof(cap) - (size_t)cn, " · AGC %d", agc_gain);
+        cn = text_appendf(cap, sizeof(cap), cn, " · %.0f hPa", (double)press);
+    cn = text_appendf(cap, sizeof(cap), cn, " · AGC %d", agc_gain);
     (void)cn;
 
     char ev[640];

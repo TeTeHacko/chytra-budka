@@ -58,7 +58,11 @@ def pki():
     root = _ca_cert("Test Root", root_key, None, None)
     main_key = ec.generate_private_key(ec.SECP256R1())
     main = _ca_cert(
-        "Chytra Budka Sub-CA", main_key, root, root_key, [".home.example", ".cabin.example", ".local", "cb.example.com"]
+        "Chytra Budka Sub-CA",
+        main_key,
+        root,
+        root_key,
+        [".home.example", ".cabin.example", ".local", "cb.example.com"],
     )
     grg_key = ec.generate_private_key(ec.SECP256R1())
     garage = _ca_cert("Chytra Budka Sub-CA garage", grg_key, root, root_key, [".test", ".local"])
